@@ -237,7 +237,14 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
             </tr>
           </thead>
           <tbody>
-            {filteredFoods.map((food) => (
+            {filteredFoods.length === 0 ? (
+              <tr>
+                <td colSpan="9" style={{ textAlign: 'center', padding: '2.5rem', color: '#64748b' }}>
+                  Chưa có dữ liệu món ăn trong cơ sở dữ liệu
+                </td>
+              </tr>
+            ) : (
+              filteredFoods.map((food) => (
               <tr key={food.id || food.foodCode} className="nl-table-row">
                 <td className="nl-table-td">
                   <span style={{ marginRight: '0.5rem' }}>{food.emoji || '🍲'}</span>
@@ -279,7 +286,7 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
                   </div>
                 </td>
               </tr>
-            ))}
+            )))}
           </tbody>
         </table>
       </div>

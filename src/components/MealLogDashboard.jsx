@@ -10,9 +10,11 @@ export const MealLogDashboard = ({ initialData = [], userId }) => {
 
   // Sync state if initialData is fetched asynchronously from backend API
   useEffect(() => {
+    setMealLogs(initialData || []);
     if (initialData && initialData.length > 0) {
-      setMealLogs(initialData);
       setSelectedMeal((prev) => (prev ? initialData.find((m) => m.id === prev.id) || initialData[0] : initialData[0]));
+    } else {
+      setSelectedMeal(null);
     }
   }, [initialData]);
 
@@ -59,7 +61,7 @@ export const MealLogDashboard = ({ initialData = [], userId }) => {
                 >
                   <div className="nl-meal-item-header">
                     <span className="nl-meal-type-tag">{meal.mealType}</span>
-                    <span className="nl-meal-time">{meal.loggedAt}</span>
+                    <span className="nl-meal-time">{meal.loggedAtDisplay || meal.loggedAt}</span>
                   </div>
                   <div className="nl-meal-item-summary">
                     <span data-testid={`kcal-${meal.id}`}>{meal.totalKcal} kcal</span>

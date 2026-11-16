@@ -66,57 +66,7 @@ export const foodApi = {
       const data = await response.json();
       return Array.isArray(data) ? data : (data.data || []);
     } catch {
-      // Fallback demo data if backend is offline
-      return [
-        {
-          id: 1,
-          foodCode: 'VIET_COM_TAM',
-          displayName: 'Cơm Tấm Sườn Bì Chả',
-          category: 'Lunch',
-          densityGPerCm3: 0.85,
-          kcalPer100g: 159.0,
-          proteinPer100g: 7.8,
-          carbPer100g: 22.5,
-          fatPer100g: 4.2,
-          emoji: '🍛'
-        },
-        {
-          id: 2,
-          foodCode: 'VIET_PHO_BO',
-          displayName: 'Phở Bò Tái Nạm',
-          category: 'Breakfast',
-          densityGPerCm3: 0.65,
-          kcalPer100g: 89.0,
-          proteinPer100g: 5.6,
-          carbPer100g: 12.0,
-          fatPer100g: 2.1,
-          emoji: '🍜'
-        },
-        {
-          id: 3,
-          foodCode: 'VIET_BUN_BO_HUE',
-          displayName: 'Bún Bò Huế',
-          category: 'Breakfast',
-          densityGPerCm3: 0.70,
-          kcalPer100g: 110.0,
-          proteinPer100g: 6.8,
-          carbPer100g: 14.5,
-          fatPer100g: 3.2,
-          emoji: '🍲'
-        },
-        {
-          id: 4,
-          foodCode: 'VIET_GOI_CUON',
-          displayName: 'Gỏi Cuốn Tôm Thịt',
-          category: 'Salad',
-          densityGPerCm3: 0.60,
-          kcalPer100g: 105.0,
-          proteinPer100g: 7.2,
-          carbPer100g: 15.0,
-          fatPer100g: 1.8,
-          emoji: '🥗'
-        }
-      ];
+      return [];
     }
   }
 };
@@ -132,26 +82,7 @@ export const mealLogApi = {
       const data = await response.json();
       return Array.isArray(data) ? data : (data.data || []);
     } catch {
-      return [
-        {
-          id: 1,
-          mealType: 'LUNCH',
-          loggedAt: '12:15 PM - 19/10/2026',
-          foodName: 'Cơm Tấm Sườn Bì Chả',
-          totalKcal: 685.0,
-          totalWeightG: 430.0,
-          userNotes: 'Quét thể tích đĩa cơm tấm: Cơm 220cm³, Sườn nướng 120cm³, Bì 30cm³. Bỏ bớt 30% cơm.'
-        },
-        {
-          id: 2,
-          mealType: 'DINNER',
-          loggedAt: '07:30 PM - 19/10/2026',
-          foodName: 'Phở Bò Tái Nạm',
-          totalKcal: 490.0,
-          totalWeightG: 550.0,
-          userNotes: 'Tô phở bò tái nạm nhiều nước dùng.'
-        }
-      ];
+      return [];
     }
   }
 };
@@ -167,22 +98,7 @@ export const tipsApi = {
       const data = await response.json();
       return Array.isArray(data) ? data : (data.data || []);
     } catch {
-      return [
-        {
-          id: 1,
-          title: 'Uống đủ nước trước bữa ăn',
-          content: 'Uống một ly nước lọc 300ml trước bữa ăn 15 phút giúp kích hoạt tiêu hóa và tránh ăn quá no.',
-          category: 'HYDRATION',
-          targetGoal: 'GENERAL'
-        },
-        {
-          id: 2,
-          title: 'Tăng cường chất xơ cho bữa trưa',
-          content: 'Bổ sung thêm rau luộc hoặc gỏi cuốn vào bữa trưa giúp ổn định đường huyết và no lâu hơn.',
-          category: 'NUTRITION',
-          targetGoal: 'LOSE_WEIGHT'
-        }
-      ];
+      return [];
     }
   },
 
@@ -217,14 +133,14 @@ export const adminApi = {
       return data.data || data;
     } catch {
       return {
-        totalFoods: 4,
-        totalMealLogs: 2,
-        totalUsers: 1,
-        totalTips: 2,
-        averageKcalPerMeal: 587.5,
-        springBootStatus: 'UP',
-        aiServiceStatus: 'UP',
-        databaseStatus: 'UP'
+        totalFoods: 0,
+        totalMealLogs: 0,
+        totalUsers: 0,
+        totalTips: 0,
+        averageKcalPerMeal: 0,
+        springBootStatus: 'OFFLINE',
+        aiServiceStatus: 'OFFLINE',
+        databaseStatus: 'OFFLINE'
       };
     }
   },

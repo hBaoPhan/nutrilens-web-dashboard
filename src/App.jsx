@@ -7,31 +7,10 @@ import { NutritionTipsTab } from './components/NutritionTipsTab';
 import { LoginModal } from './components/LoginModal';
 import { foodApi, mealLogApi, tipsApi, authApi, adminApi, setStoredToken } from './services/api';
 
-const sampleMealLogs = [
-  {
-    id: 1,
-    mealType: 'LUNCH',
-    loggedAt: '12:15 PM - 19/10/2026',
-    foodName: 'Cơm Tấm Sườn Bì Chả',
-    totalKcal: 685.0,
-    totalWeightG: 430.0,
-    userNotes: 'Quét thể tích đĩa cơm tấm: Cơm 220cm³, Sườn nướng 120cm³, Bì 30cm³. Bỏ bớt 30% cơm.'
-  },
-  {
-    id: 2,
-    mealType: 'DINNER',
-    loggedAt: '07:30 PM - 19/10/2026',
-    foodName: 'Phở Bò Tái Nạm',
-    totalKcal: 490.0,
-    totalWeightG: 550.0,
-    userNotes: 'Tô phở bò tái nạm nhiều nước dùng.'
-  }
-];
-
 export const App = () => {
   const [activeTab, setActiveTab] = useState(NAV_TABS.OVERVIEW);
   const [foods, setFoods] = useState([]);
-  const [mealLogs, setMealLogs] = useState(sampleMealLogs);
+  const [mealLogs, setMealLogs] = useState([]);
   const [tips, setTips] = useState([]);
   const [systemStats, setSystemStats] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
@@ -49,20 +28,12 @@ export const App = () => {
         adminApi.getStats()
       ]);
 
-      if (fetchedFoods && fetchedFoods.length > 0) {
-        setFoods(fetchedFoods);
-      }
-      if (fetchedLogs && fetchedLogs.length > 0) {
-        setMealLogs(fetchedLogs);
-      }
-      if (fetchedTips && fetchedTips.length > 0) {
-        setTips(fetchedTips);
-      }
-      if (fetchedStats) {
-        setSystemStats(fetchedStats);
-      }
+      setFoods(Array.isArray(fetchedFoods) ? fetchedFoods : []);
+      setMealLogs(Array.isArray(fetchedLogs) ? fetchedLogs : []);
+      setTips(Array.isArray(fetchedTips) ? fetchedTips : []);
+      setSystemStats(fetchedStats || null);
     } catch (err) {
-      console.warn('Backend offline or loading failed, using fallback data:', err);
+      console.error('Lỗi khi tải dữ liệu từ máy chủ:', err);
     } finally {
       setIsLoading(false);
     }
@@ -93,21 +64,9 @@ export const App = () => {
     try {
       const created = await adminApi.createFood(foodData);
       setFoods((prev) => [created, ...prev]);
-    } catch {
-      // Local fallback for offline demo
-      const mockCreated = {
-        id: Date.now(),
-        foodCode: foodData.foodCode,
-        displayName: foodData.displayName,
-        category: foodData.category,
-        densityGPerCm3: foodData.densityGramsPerCm3,
-        kcalPer100g: foodData.kcalPer100g,
-        proteinPer100g: foodData.proteinPer100g,
-        carbPer100g: foodData.carbPer100g,
-        fatPer100g: foodData.fatPer100g,
-        emoji: foodData.emoji
-      };
-      setFoods((prev) => [mockCreated, ...prev]);
+    } catch (err) {
+      console.error('Không thể tạo món ăn:', err);
+      alert(err.message || 'Lỗi khi tạo món ăn');
     }
   };
 
@@ -115,35 +74,20 @@ export const App = () => {
     try {
       const updated = await adminApi.updateFood(id, foodData);
       setFoods((prev) => prev.map((f) => (f.id === id ? updated : f)));
-    } catch {
-      // Local fallback for offline demo
-      setFoods((prev) =>
-        prev.map((f) =>
-          f.id === id
-            ? {
-                ...f,
-                displayName: foodData.displayName,
-                category: foodData.category,
-                densityGPerCm3: foodData.densityGramsPerCm3,
-                kcalPer100g: foodData.kcalPer100g,
-                proteinPer100g: foodData.proteinPer100g,
-                carbPer100g: foodData.carbPer100g,
-                fatPer100g: foodData.fatPer100g,
-                emoji: foodData.emoji
-              }
-            : f
-        )
-      );
+    } catch (err) {
+      console.error('Không thể cập nhật món ăn:', err);
+      alert(err.message || 'Lỗi khi cập nhật món ăn');
     }
   };
 
   const handleDeleteFood = async (id) => {
     try {
       await adminApi.deleteFood(id);
-    } catch {
-      // Offline support
+      setFoods((prev) => prev.filter((f) => f.id !== id));
+    } catch (err) {
+      console.error('Không thể xóa món ăn:', err);
+      alert(err.message || 'Lỗi khi xóa món ăn');
     }
-    setFoods((prev) => prev.filter((f) => f.id !== id));
   };
 
   // Tips Management Handlers
@@ -151,23 +95,20 @@ export const App = () => {
     try {
       const created = await tipsApi.createTip(newTipData);
       setTips((prev) => [created, ...prev]);
-    } catch {
-      // Local fallback for offline mode
-      const mockCreated = {
-        id: Date.now(),
-        ...newTipData
-      };
-      setTips((prev) => [mockCreated, ...prev]);
+    } catch (err) {
+      console.error('Không thể tạo lời khuyên:', err);
+      alert(err.message || 'Lỗi khi tạo lời khuyên');
     }
   };
 
   const handleDeleteTip = async (id) => {
     try {
       await tipsApi.deleteTip(id);
-    } catch {
-      // Offline support
+      setTips((prev) => prev.filter((tip) => tip.id !== id));
+    } catch (err) {
+      console.error('Không thể xóa lời khuyên:', err);
+      alert(err.message || 'Lỗi khi xóa lời khuyên');
     }
-    setTips((prev) => prev.filter((tip) => tip.id !== id));
   };
 
   return (
