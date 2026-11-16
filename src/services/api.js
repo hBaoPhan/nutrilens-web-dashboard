@@ -36,10 +36,11 @@ export const authApi = {
       throw new Error(`Đăng nhập thất bại (Mã lỗi ${response.status})`);
     }
     const data = await response.json();
-    if (data.token) {
-      setStoredToken(data.token);
+    const token = data.token || (data.data && data.data.token);
+    if (token) {
+      setStoredToken(token);
     }
-    return data;
+    return data.data || data;
   },
 
   getCurrentUser: async () => {
@@ -49,7 +50,8 @@ export const authApi = {
     if (!response.ok) {
       throw new Error('Chưa đăng nhập hoặc phiên làm việc đã hết hạn');
     }
-    return response.json();
+    const data = await response.json();
+    return data.data || data;
   }
 };
 
@@ -61,7 +63,8 @@ export const foodApi = {
         : `${API_BASE_URL}/nutrition/foods`;
       const response = await fetch(url, { headers: getAuthHeaders() });
       if (!response.ok) throw new Error('Không thể tải danh sách thực phẩm');
-      return await response.json();
+      const data = await response.json();
+      return Array.isArray(data) ? data : (data.data || []);
     } catch {
       // Fallback demo data if backend is offline
       return [
@@ -126,7 +129,8 @@ export const mealLogApi = {
         : `${API_BASE_URL}/nutrition/meal-logs`;
       const response = await fetch(url, { headers: getAuthHeaders() });
       if (!response.ok) throw new Error('Không thể tải nhật ký bữa ăn');
-      return await response.json();
+      const data = await response.json();
+      return Array.isArray(data) ? data : (data.data || []);
     } catch {
       return [
         {
@@ -160,7 +164,8 @@ export const tipsApi = {
         : `${API_BASE_URL}/tips`;
       const response = await fetch(url, { headers: getAuthHeaders() });
       if (!response.ok) throw new Error('Không thể tải danh sách lời khuyên');
-      return await response.json();
+      const data = await response.json();
+      return Array.isArray(data) ? data : (data.data || []);
     } catch {
       return [
         {
@@ -208,7 +213,8 @@ export const adminApi = {
         headers: getAuthHeaders()
       });
       if (!response.ok) throw new Error('Không thể tải dữ liệu thống kê');
-      return await response.json();
+      const data = await response.json();
+      return data.data || data;
     } catch {
       return {
         totalFoods: 4,
@@ -233,7 +239,8 @@ export const adminApi = {
       const err = await response.json().catch(() => ({}));
       throw new Error(err.message || 'Tạo món ăn thất bại');
     }
-    return response.json();
+    const data = await response.json();
+    return data.data || data;
   },
 
   updateFood: async (id, foodData) => {
@@ -246,7 +253,8 @@ export const adminApi = {
       const err = await response.json().catch(() => ({}));
       throw new Error(err.message || 'Cập nhật món ăn thất bại');
     }
-    return response.json();
+    const data = await response.json();
+    return data.data || data;
   },
 
   deleteFood: async (id) => {
