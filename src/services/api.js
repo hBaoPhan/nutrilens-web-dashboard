@@ -182,3 +182,43 @@ export const adminApi = {
     return true;
   }
 };
+
+export const chatbotApi = {
+  sendMessage: async (message, conversationId) => {
+    const response = await fetch(`${API_BASE_URL}/chatbot/chat`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ message, conversationId })
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || err.detail || `Lỗi phản hồi chatbot (${response.status})`);
+    }
+    return response.json();
+  },
+
+  getHistory: async (conversationId) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/chatbot/history?conversationId=${encodeURIComponent(conversationId)}`, {
+        headers: getAuthHeaders()
+      });
+      if (!response.ok) return { messages: [] };
+      return response.json();
+    } catch {
+      return { messages: [] };
+    }
+  },
+
+  clearHistory: async (conversationId) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/chatbot/history?conversationId=${encodeURIComponent(conversationId)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+};
+

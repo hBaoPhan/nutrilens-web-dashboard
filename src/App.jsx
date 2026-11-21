@@ -5,6 +5,7 @@ import { FoodDatabaseTab } from './components/FoodDatabaseTab';
 import { MealLogDashboard } from './components/MealLogDashboard';
 import { NutritionTipsTab } from './components/NutritionTipsTab';
 import { LoginModal } from './components/LoginModal';
+import { NutritionChatbotDrawer } from './components/NutritionChatbotDrawer';
 import { foodApi, mealLogApi, tipsApi, authApi, adminApi, setStoredToken } from './services/api';
 
 export const App = () => {
@@ -161,6 +162,9 @@ export const App = () => {
         onClose={() => setIsLoginModalOpen(false)}
         onLoginSuccess={handleLogin}
       />
+
+      {/* Floating Clinical AI Nutritionist Chatbot */}
+      <NutritionChatbotDrawer currentUser={currentUser} />
     </AdminLayout>
   );
 };
