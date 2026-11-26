@@ -148,12 +148,15 @@ export const NutritionChatbotDrawer = ({ currentUser }) => {
     );
   };
 
-  // Helper to split text by **bold** markers and safely render <strong>
+  // Helper to safely render **bold** and *italic* segments using JSX auto-escaping (no dangerouslySetInnerHTML)
   const parseBoldSegments = (text) => {
-    const parts = text.split(/(\*\*.*?\*\*)/g);
+    const parts = text.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g);
     return parts.map((part, index) => {
-      if (part.startsWith('**') && part.endsWith('**')) {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
         return <strong key={index}>{part.slice(2, -2)}</strong>;
+      }
+      if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+        return <em key={index}>{part.slice(1, -1)}</em>;
       }
       return part;
     });
