@@ -84,6 +84,31 @@ export const mealLogApi = {
     } catch {
       return [];
     }
+  },
+
+  updateMealLog: async (id, payload) => {
+    const response = await fetch(`${API_BASE_URL}/nutrition/meal-logs/${id}`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || 'Cập nhật nhật ký bữa ăn thất bại');
+    }
+    return response.json();
+  },
+
+  deleteMealLog: async (id) => {
+    const response = await fetch(`${API_BASE_URL}/nutrition/meal-logs/${id}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders()
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || 'Xóa nhật ký bữa ăn thất bại');
+    }
+    return true;
   }
 };
 

@@ -233,3 +233,59 @@
   color: #64748b;
   padding: 1rem 0;
 }
+
+.nl-meal-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.875rem;
+}
+
+.nl-btn-save-portion {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  background-color: #059669;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.nl-btn-save-portion:hover:not(:disabled) {
+  background-color: #047857;
+}
+
+.nl-btn-save-portion:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nl-btn-delete-meal {
+  padding: 0.5rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: 0.5rem;
+  background-color: #fef2f2;
+  color: #dc2626;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.nl-btn-delete-meal:hover:not(:disabled) {
+  background-color: #fee2e2;
+}
+
+.nl-btn-delete-meal:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nl-action-feedback {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: #059669;
+  font-weight: 500;
+}

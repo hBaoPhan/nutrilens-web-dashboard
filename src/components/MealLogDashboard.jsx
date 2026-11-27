@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useCallback, useId } from 'react';
 import DOMPurify from 'dompurify';
+import { mealLogApi } from '../services/api';
 import './MealLogDashboard.css';
 
 export const MealLogDashboard = ({ initialData = [], userId }) => {
   const [mealLogs, setMealLogs] = useState(initialData);
   const [selectedMeal, setSelectedMeal] = useState(initialData[0] || null);
   const [portionRatio, setPortionRatio] = useState(1.0);
+  const [isMutating, setIsMutating] = useState(false);
+  const [actionMessage, setActionMessage] = useState('');
   const sliderInputId = useId();
 
   // Sync state if initialData is fetched asynchronously from backend API
@@ -21,11 +24,52 @@ export const MealLogDashboard = ({ initialData = [], userId }) => {
   const handleSelectMeal = useCallback((meal) => {
     setSelectedMeal(meal);
     setPortionRatio(1.0); // Reset portion for newly selected meal
+    setActionMessage('');
   }, []);
 
   const handleSliderChange = (e) => {
     const ratio = parseFloat(e.target.value);
     setPortionRatio(ratio);
+  };
+
+  const handleSavePortion = async () => {
+    if (!selectedMeal || isMutating || Math.abs(portionRatio - 1.0) < 0.01) return;
+    setIsMutating(true);
+    setActionMessage('');
+    try {
+      const updated = await mealLogApi.updateMealLog(selectedMeal.id, {
+        portionScale: Number(portionRatio.toFixed(2))
+      });
+      setMealLogs((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+      setSelectedMeal(updated);
+      setPortionRatio(1.0);
+      setActionMessage('Đã cập nhật khẩu phần thành công!');
+    } catch (err) {
+      setActionMessage(err.message || 'Không thể cập nhật nhật ký bữa ăn');
+    } finally {
+      setIsMutating(false);
+    }
+  };
+
+  const handleDeleteMeal = async () => {
+    if (!selectedMeal || isMutating) return;
+    if (!window.confirm('Bạn có chắc muốn xóa nhật ký bữa ăn này không?')) return;
+    setIsMutating(true);
+    setActionMessage('');
+    try {
+      const deletedId = selectedMeal.id;
+      await mealLogApi.deleteMealLog(deletedId);
+      setMealLogs((prev) => {
+        const remaining = prev.filter((m) => m.id !== deletedId);
+        setSelectedMeal(remaining[0] || null);
+        return remaining;
+      });
+      setPortionRatio(1.0);
+    } catch (err) {
+      setActionMessage(err.message || 'Không thể xóa nhật ký bữa ăn');
+    } finally {
+      setIsMutating(false);
+    }
   };
 
   const getSanitizedNotes = (dirtyHtml) => {
@@ -108,6 +152,25 @@ export const MealLogDashboard = ({ initialData = [], userId }) => {
                   onChange={handleSliderChange}
                   className="nl-range-input"
                 />
+                <div className="nl-meal-actions">
+                  <button
+                    type="button"
+                    className="nl-btn-save-portion"
+                    onClick={handleSavePortion}
+                    disabled={isMutating || Math.abs(portionRatio - 1.0) < 0.01}
+                  >
+                    Lưu khẩu phần mới
+                  </button>
+                  <button
+                    type="button"
+                    className="nl-btn-delete-meal"
+                    onClick={handleDeleteMeal}
+                    disabled={isMutating}
+                  >
+                    Xóa nhật ký
+                  </button>
+                </div>
+                {actionMessage && <p className="nl-action-feedback">{actionMessage}</p>}
               </div>
 
               {/* Ghi chú từ người dùng - Bảo vệ XSS nghiêm ngặt bằng DOMPurify */}
