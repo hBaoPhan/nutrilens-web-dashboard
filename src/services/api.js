@@ -222,15 +222,19 @@ export const chatbotApi = {
     return response.json();
   },
 
-  getHistory: async (conversationId) => {
+  getHistory: async (conversationId, limit = 60) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/chatbot/history?conversationId=${encodeURIComponent(conversationId)}`, {
-        headers: getAuthHeaders()
-      });
-      if (!response.ok) return { messages: [] };
+      const safeLimit = Math.min(60, Math.max(1, Number(limit) || 60));
+      const response = await fetch(
+        `${API_BASE_URL}/chatbot/history?conversationId=${encodeURIComponent(conversationId)}&limit=${safeLimit}`,
+        {
+          headers: getAuthHeaders()
+        }
+      );
+      if (!response.ok) return { messages: [], totalMessages: 0, hasSummary: false };
       return response.json();
     } catch {
-      return { messages: [] };
+      return { messages: [], totalMessages: 0, hasSummary: false };
     }
   },
 

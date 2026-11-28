@@ -10,43 +10,150 @@ const QUICK_PROMPTS = [
   'Bún chả Hà Nội có nhiều chất béo không?'
 ];
 
+const MAX_CACHED_MESSAGES = 60;
+const INITIAL_VISIBLE_MESSAGES = 25;
+const LOAD_MORE_STEP = 20;
+
+const createWelcomeMessage = (text) => ({
+  role: 'assistant',
+  content:
+    text ||
+    'Xin chào! Tôi là Chuyên gia Dinh dưỡng NutriLens AI. Tôi có thể giúp gì cho mục tiêu thể trạng hoặc thực đơn ăn uống hôm nay của bạn?',
+  timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+  modelSource: 'AR-NutriLens Clinical AI'
+});
+
+const formatHistoryTime = (isoOrTime) => {
+  if (!isoOrTime) {
+    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+  const parsed = new Date(isoOrTime);
+  if (!Number.isNaN(parsed.getTime())) {
+    return parsed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+  return String(isoOrTime);
+};
+
+const getUserStorageKey = (currentUser) => {
+  const raw = currentUser?.username ? String(currentUser.username).trim().toLowerCase() : 'guest';
+  return raw || 'guest';
+};
+
+const getOrCreateConversationId = (userKey) => {
+  const storageKey = `nutrilens_conv_id_${userKey}`;
+  try {
+    const existing = localStorage.getItem(storageKey);
+    if (existing) return existing;
+    const generated = `web-${userKey}-${Date.now().toString(36)}`;
+    localStorage.setItem(storageKey, generated);
+    return generated;
+  } catch {
+    return `web-${userKey}-${Date.now().toString(36)}`;
+  }
+};
+
+const loadCachedMessages = (userKey) => {
+  try {
+    const raw = localStorage.getItem(`nutrilens_chat_cache_${userKey}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.slice(-MAX_CACHED_MESSAGES) : [];
+  } catch {
+    return [];
+  }
+};
+
+const saveCachedMessages = (userKey, list) => {
+  try {
+    const bounded = Array.isArray(list) ? list.slice(-MAX_CACHED_MESSAGES) : [];
+    localStorage.setItem(`nutrilens_chat_cache_${userKey}`, JSON.stringify(bounded));
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+};
+
 export const NutritionChatbotDrawer = ({ currentUser }) => {
+  const userKey = getUserStorageKey(currentUser);
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState([]);
+  const [conversationId, setConversationId] = useState(() => getOrCreateConversationId(userKey));
+  const [messages, setMessages] = useState(() => {
+    const cached = loadCachedMessages(userKey);
+    return cached.length > 0 ? cached : [createWelcomeMessage()];
+  });
+  const [hasSummary, setHasSummary] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_MESSAGES);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isSyncingHistory, setIsSyncingHistory] = useState(false);
   const [personalContext, setPersonalContext] = useState(null);
-  const [conversationId, setConversationId] = useState(() => {
-    return sessionStorage.getItem('nutrilens_conv_id') || `conv-${Date.now()}`;
-  });
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const shouldScrollToBottomRef = useRef(true);
+  const syncedConvIdRef = useRef('');
 
-  // Initialize or save conversation ID
+  // Reload per-user conversationId and local cache when account changes
   useEffect(() => {
-    sessionStorage.setItem('nutrilens_conv_id', conversationId);
-  }, [conversationId]);
+    const nextConvId = getOrCreateConversationId(userKey);
+    setConversationId(nextConvId);
+    const cached = loadCachedMessages(userKey);
+    setMessages(cached.length > 0 ? cached : [createWelcomeMessage()]);
+    setHasSummary(false);
+    setVisibleCount(INITIAL_VISIBLE_MESSAGES);
+    setPersonalContext(null);
+    syncedConvIdRef.current = '';
+    shouldScrollToBottomRef.current = true;
+  }, [userKey]);
 
-  // Initial welcome message if conversation is empty
+  // Persist conversationId per user in localStorage
   useEffect(() => {
-    if (messages.length === 0) {
-      setMessages([
-        {
-          role: 'assistant',
-          content: 'Xin chào! Tôi là Chuyên gia Dinh dưỡng NutriLens AI. Tôi có thể giúp gì cho mục tiêu thể trạng hoặc thực đơn ăn uống hôm nay của bạn?',
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          modelSource: 'AR-NutriLens Clinical AI'
-        }
-      ]);
+    try {
+      localStorage.setItem(`nutrilens_conv_id_${userKey}`, conversationId);
+    } catch {
+      // Ignore storage errors
     }
-  }, [messages.length]);
+  }, [userKey, conversationId]);
 
-  // Scroll to bottom when messages update
+  // Sync persisted history from Redis when opening drawer or switching user
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen || !currentUser || !conversationId) return;
+    if (syncedConvIdRef.current === conversationId) return;
+
+    let cancelled = false;
+    const syncHistory = async () => {
+      setIsSyncingHistory(true);
+      const data = await chatbotApi.getHistory(conversationId, MAX_CACHED_MESSAGES);
+      if (cancelled) return;
+
+      syncedConvIdRef.current = conversationId;
+      setHasSummary(Boolean(data?.hasSummary));
+
+      if (Array.isArray(data?.messages) && data.messages.length > 0) {
+        const hydrated = data.messages.map((m) => ({
+          role: m.role,
+          content: m.content,
+          timestamp: formatHistoryTime(m.timestamp),
+          modelSource: m.role === 'assistant' ? 'AR-NutriLens Clinical AI' : undefined
+        }));
+        shouldScrollToBottomRef.current = true;
+        setMessages(hydrated);
+        saveCachedMessages(userKey, hydrated);
+      }
+      setIsSyncingHistory(false);
+    };
+
+    syncHistory();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, currentUser, conversationId, userKey]);
+
+  // Scroll to bottom when messages update (skipped when loading older messages)
+  useEffect(() => {
+    if (isOpen && shouldScrollToBottomRef.current) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
+    shouldScrollToBottomRef.current = true;
   }, [messages, isOpen, isLoading]);
 
   // Focus input when drawer opens
@@ -66,7 +173,15 @@ export const NutritionChatbotDrawer = ({ currentUser }) => {
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
-    setMessages((prev) => [...prev, userMsg]);
+    shouldScrollToBottomRef.current = true;
+    setMessages((prev) => {
+      const updated = [...prev, userMsg].slice(-MAX_CACHED_MESSAGES);
+      if (prev.length + 1 > MAX_CACHED_MESSAGES) {
+        setHasSummary(true);
+      }
+      saveCachedMessages(userKey, updated);
+      return updated;
+    });
     setInputValue('');
     setIsLoading(true);
 
@@ -84,7 +199,15 @@ export const NutritionChatbotDrawer = ({ currentUser }) => {
         retrievedChunks: response.retrievedChunks || []
       };
 
-      setMessages((prev) => [...prev, assistantMsg]);
+      shouldScrollToBottomRef.current = true;
+      setMessages((prev) => {
+        const updated = [...prev, assistantMsg].slice(-MAX_CACHED_MESSAGES);
+        if (prev.length + 1 > MAX_CACHED_MESSAGES) {
+          setHasSummary(true);
+        }
+        saveCachedMessages(userKey, updated);
+        return updated;
+      });
     } catch (err) {
       const errorMsg = {
         role: 'assistant',
@@ -92,27 +215,44 @@ export const NutritionChatbotDrawer = ({ currentUser }) => {
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         modelSource: 'System Notification'
       };
-      setMessages((prev) => [...prev, errorMsg]);
+      shouldScrollToBottomRef.current = true;
+      setMessages((prev) => {
+        const updated = [...prev, errorMsg].slice(-MAX_CACHED_MESSAGES);
+        saveCachedMessages(userKey, updated);
+        return updated;
+      });
     } finally {
       setIsLoading(false);
     }
-  }, [inputValue, isLoading, conversationId]);
+  }, [inputValue, isLoading, conversationId, userKey]);
 
   const handleClearHistory = async () => {
     if (window.confirm('Bạn có chắc muốn xóa lịch sử cuộc trò chuyện này không?')) {
       await chatbotApi.clearHistory(conversationId);
-      const newId = `conv-${Date.now()}`;
+      const newId = `web-${userKey}-${Date.now().toString(36)}`;
+      syncedConvIdRef.current = newId;
       setConversationId(newId);
-      setMessages([
-        {
-          role: 'assistant',
-          content: 'Lịch sử cuộc trò chuyện đã được làm mới. Hãy đặt câu hỏi bất kỳ về chế độ dinh dưỡng của bạn!',
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          modelSource: 'AR-NutriLens Clinical AI'
-        }
-      ]);
+      setHasSummary(false);
+      setVisibleCount(INITIAL_VISIBLE_MESSAGES);
+      const freshMessages = [
+        createWelcomeMessage(
+          'Lịch sử cuộc trò chuyện đã được làm mới. Hãy đặt câu hỏi bất kỳ về chế độ dinh dưỡng của bạn!'
+        )
+      ];
+      shouldScrollToBottomRef.current = true;
+      setMessages(freshMessages);
+      saveCachedMessages(userKey, freshMessages);
     }
   };
+
+  const handleLoadOlderMessages = () => {
+    shouldScrollToBottomRef.current = false;
+    setVisibleCount((prev) => prev + LOAD_MORE_STEP);
+  };
+
+  const startIndex = Math.max(0, messages.length - visibleCount);
+  const visibleMessages = messages.slice(startIndex);
+  const hiddenCount = startIndex;
 
   // Safe formatting helper to render bold, headers, and bullet points without dangerouslySetInnerHTML
   const renderFormattedContent = (content) => {
@@ -123,7 +263,7 @@ export const NutritionChatbotDrawer = ({ currentUser }) => {
       <div className="nl-chat-text">
         {lines.map((line, idx) => {
           const trimmed = line.trim();
-          if (!trimmed) return <div key={idx} style={{ height: '0.375rem' }} />;
+          if (!trimmed) return <div key={idx} className="nl-chat-spacer" />;
 
           // Header line: ### ...
           if (trimmed.startsWith('###') || trimmed.startsWith('##')) {
@@ -244,11 +384,35 @@ export const NutritionChatbotDrawer = ({ currentUser }) => {
 
             {/* Scrollable Messages Container */}
             <div className="nl-chat-messages">
-              {messages.map((msg, index) => {
+              {isSyncingHistory && (
+                <div className="nl-chat-sync-notice">
+                  Đang đồng bộ lịch sử cuộc trò chuyện...
+                </div>
+              )}
+
+              {hasSummary && (
+                <div className="nl-chat-summary-notice">
+                  Tin nhắn cũ hơn đã được AI tự động tóm tắt để giữ tốc độ phản hồi nhanh và mượt.
+                </div>
+              )}
+
+              {hiddenCount > 0 && (
+                <div className="nl-chat-load-more-wrap">
+                  <button
+                    type="button"
+                    className="nl-chat-load-more-btn"
+                    onClick={handleLoadOlderMessages}
+                  >
+                    ⬆ Xem thêm tin nhắn cũ (+{hiddenCount})
+                  </button>
+                </div>
+              )}
+
+              {visibleMessages.map((msg, index) => {
                 const isUser = msg.role === 'user';
                 return (
                   <div
-                    key={index}
+                    key={startIndex + index}
                     className={`nl-chat-msg-row ${isUser ? 'nl-chat-msg-row-user' : 'nl-chat-msg-row-assistant'}`}
                   >
                     {!isUser && msg.modelSource && (

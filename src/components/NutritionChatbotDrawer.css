@@ -405,3 +405,48 @@
   cursor: not-allowed;
   opacity: 0.6;
 }
+
+/* Long History Summary Notice & Lazy Pagination */
+.nl-chat-summary-notice {
+  background-color: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.nl-chat-sync-notice {
+  font-size: 0.75rem;
+  color: #64748b;
+  text-align: center;
+  padding: 0.25rem 0;
+}
+
+.nl-chat-load-more-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.nl-chat-load-more-btn {
+  background-color: #e2e8f0;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 9999px;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nl-chat-load-more-btn:hover {
+  background-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.nl-chat-spacer {
+  height: 0.375rem;
+}
