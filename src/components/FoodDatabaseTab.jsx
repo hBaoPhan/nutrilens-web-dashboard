@@ -1,6 +1,33 @@
 import React, { useState, useMemo } from 'react';
 import './FoodDatabaseTab.css';
 
+const FOOD_ICON_PRESETS = [
+  { iconType: 'noodle', label: 'Phở / Bún', emoji: '🍜', iconBgColor: '#FFEBE6', iconColor: '#DC2626' },
+  { iconType: 'rice', label: 'Cơm / Xôi', emoji: '🍚', iconBgColor: '#FFEBE0', iconColor: '#D95933' },
+  { iconType: 'bread', label: 'Bánh mì', emoji: '🥖', iconBgColor: '#FFF4E0', iconColor: '#D97706' },
+  { iconType: 'roll', label: 'Bánh cuốn / Gỏi', emoji: '🌯', iconBgColor: '#ECFDF5', iconColor: '#10B981' },
+  { iconType: 'soup', label: 'Cháo / Súp', emoji: '🥣', iconBgColor: '#EBF5FF', iconColor: '#2563EB' },
+  { iconType: 'egg', label: 'Trứng', emoji: '🥚', iconBgColor: '#FFF9E6', iconColor: '#EA580C' },
+  { iconType: 'meat', label: 'Thịt / Gà', emoji: '🍗', iconBgColor: '#FFEFE6', iconColor: '#C2410C' },
+  { iconType: 'seafood', label: 'Hải sản', emoji: '🦐', iconBgColor: '#FEE2E2', iconColor: '#DC2626' },
+  { iconType: 'tofu', label: 'Đậu phụ', emoji: '🧈', iconBgColor: '#F8FAFC', iconColor: '#64748B' },
+  { iconType: 'carrot', label: 'Cà rốt', emoji: '🥕', iconBgColor: '#FFF0E6', iconColor: '#EA580C' },
+  { iconType: 'vegetable', label: 'Rau củ', emoji: '🥦', iconBgColor: '#E8F8ED', iconColor: '#16A34A' },
+  { iconType: 'tuber', label: 'Khoai / Củ', emoji: '🍠', iconBgColor: '#FDF2F8', iconColor: '#BE185D' },
+  { iconType: 'citrus', label: 'Cam / Chanh', emoji: '🍊', iconBgColor: '#FFF5EB', iconColor: '#EA580C' },
+  { iconType: 'banana', label: 'Chuối', emoji: '🍌', iconBgColor: '#FEF9C3', iconColor: '#CA8A04' },
+  { iconType: 'apple', label: 'Táo', emoji: '🍎', iconBgColor: '#FEE2E2', iconColor: '#DC2626' },
+  { iconType: 'watermelon', label: 'Dưa hấu', emoji: '🍉', iconBgColor: '#FFE4E6', iconColor: '#E11D48' },
+  { iconType: 'coconut', label: 'Dừa', emoji: '🥥', iconBgColor: '#F5F5F4', iconColor: '#78716C' },
+  { iconType: 'dairy', label: 'Sữa chua / Sữa', emoji: '🥛', iconBgColor: '#EBF5FF', iconColor: '#0284C7' },
+  { iconType: 'salad', label: 'Salad / Khác', emoji: '🥗', iconBgColor: '#FFEFE6', iconColor: '#F37340' }
+];
+
+const getIconPresetForFood = (food) => {
+  const byType = FOOD_ICON_PRESETS.find((p) => p.iconType === (food?.iconType || '').toLowerCase());
+  return byType || FOOD_ICON_PRESETS[FOOD_ICON_PRESETS.length - 1];
+};
+
 export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteFood }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
@@ -17,7 +44,10 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
     proteinPer100g: '8.0',
     carbPer100g: '20.0',
     fatPer100g: '4.0',
-    emoji: '🍲'
+    emoji: '🥗',
+    iconType: 'salad',
+    iconBgColor: '#FFEFE6',
+    iconColor: '#F37340'
   });
 
   const categories = useMemo(() => {
@@ -56,12 +86,16 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
       proteinPer100g: '8.0',
       carbPer100g: '20.0',
       fatPer100g: '4.0',
-      emoji: '🍲'
+      emoji: '🥗',
+      iconType: 'salad',
+      iconBgColor: '#FFEFE6',
+      iconColor: '#F37340'
     });
     setIsModalOpen(true);
   };
 
   const handleOpenEditModal = (food) => {
+    const preset = getIconPresetForFood(food);
     setEditingFood(food);
     setFormData({
       foodCode: food.foodCode || '',
@@ -72,9 +106,22 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
       proteinPer100g: String(food.proteinPer100g || food.proteinG || 5),
       carbPer100g: String(food.carbPer100g || food.carbsG || 15),
       fatPer100g: String(food.fatPer100g || food.fatG || 3),
-      emoji: food.emoji || '🍲'
+      emoji: food.emoji || preset.emoji,
+      iconType: food.iconType || preset.iconType,
+      iconBgColor: food.iconBgColor || preset.iconBgColor,
+      iconColor: food.iconColor || preset.iconColor
     });
     setIsModalOpen(true);
+  };
+
+  const handleSelectIconPreset = (preset) => {
+    setFormData((prev) => ({
+      ...prev,
+      emoji: preset.emoji,
+      iconType: preset.iconType,
+      iconBgColor: preset.iconBgColor,
+      iconColor: preset.iconColor
+    }));
   };
 
   const handleFormSubmit = async (e) => {
@@ -88,7 +135,10 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
       proteinPer100g: parseFloat(formData.proteinPer100g),
       carbPer100g: parseFloat(formData.carbPer100g),
       fatPer100g: parseFloat(formData.fatPer100g),
-      emoji: formData.emoji.trim()
+      emoji: formData.emoji.trim() || '🥗',
+      iconType: formData.iconType || 'salad',
+      iconBgColor: formData.iconBgColor || '#FFEFE6',
+      iconColor: formData.iconColor || '#F37340'
     };
 
     try {
@@ -159,7 +209,12 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
             <article key={food.id || food.foodCode} className="nl-food-card">
               <div className="nl-food-card-top">
                 <div className="nl-food-card-info">
-                  <span className="nl-food-emoji">{food.emoji || '🍲'}</span>
+                  <span
+                    className="nl-food-icon-badge"
+                    style={{ backgroundColor: food.iconBgColor || getIconPresetForFood(food).iconBgColor }}
+                  >
+                    {food.emoji || getIconPresetForFood(food).emoji}
+                  </span>
                   <div className="nl-food-title-group">
                     <span className="nl-food-name">{food.displayName || food.name}</span>
                     <span className="nl-food-code">{food.foodCode}</span>
@@ -247,8 +302,18 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
               filteredFoods.map((food) => (
               <tr key={food.id || food.foodCode} className="nl-table-row">
                 <td className="nl-table-td">
-                  <span style={{ marginRight: '0.5rem' }}>{food.emoji || '🍲'}</span>
-                  <strong>{food.displayName || food.name}</strong>
+                  <div className="nl-table-food-cell">
+                    <span
+                      className="nl-food-icon-badge"
+                      style={{ backgroundColor: food.iconBgColor || getIconPresetForFood(food).iconBgColor }}
+                    >
+                      {food.emoji || getIconPresetForFood(food).emoji}
+                    </span>
+                    <div>
+                      <strong>{food.displayName || food.name}</strong>
+                      <span className="nl-food-icon-meta">icon: {food.iconType || 'salad'}</span>
+                    </div>
+                  </div>
                 </td>
                 <td className="nl-table-td" style={{ fontFamily: 'monospace', fontSize: '0.8125rem' }}>
                   {food.foodCode}
@@ -308,7 +373,26 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
               </button>
             </div>
 
-            <form onSubmit={handleFormSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <form onSubmit={handleFormSubmit} className="nl-food-modal-form">
+              <div className="nl-icon-picker-section">
+                <label className="nl-form-label">
+                  Biểu tượng món ăn (Đồng bộ Unity AR &amp; Web Portal): <strong>{formData.emoji} ({formData.iconType})</strong>
+                </label>
+                <div className="nl-icon-picker-grid">
+                  {FOOD_ICON_PRESETS.map((preset) => (
+                    <button
+                      key={preset.iconType}
+                      type="button"
+                      onClick={() => handleSelectIconPreset(preset)}
+                      className={`nl-icon-preset-btn ${formData.iconType === preset.iconType ? 'nl-icon-preset-btn-active' : ''}`}
+                    >
+                      <span>{preset.emoji}</span>
+                      <span>{preset.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="nl-food-form-grid">
                 <div className="nl-form-group">
                   <label htmlFor="foodCode" className="nl-form-label">Mã Code (Định danh duy nhất)</label>

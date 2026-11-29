@@ -96,23 +96,37 @@ export const MealLogDashboard = ({ initialData = [], userId }) => {
             {mealLogs.length === 0 ? (
               <p className="nl-empty-state">Chưa có bữa ăn nào được ghi nhận</p>
             ) : (
-              mealLogs.map((meal) => (
-                <button
-                  type="button"
-                  key={meal.id}
-                  onClick={() => handleSelectMeal(meal)}
-                  className={`nl-meal-item-btn ${selectedMeal?.id === meal.id ? 'nl-meal-item-active' : ''}`}
-                >
-                  <div className="nl-meal-item-header">
-                    <span className="nl-meal-type-tag">{meal.mealType}</span>
-                    <span className="nl-meal-time">{meal.loggedAtDisplay || meal.loggedAt}</span>
-                  </div>
-                  <div className="nl-meal-item-summary">
-                    <span data-testid={`kcal-${meal.id}`}>{meal.totalKcal} kcal</span>
-                    <span>{meal.totalWeightG}g</span>
-                  </div>
-                </button>
-              ))
+              mealLogs.map((meal) => {
+                const leadItem = Array.isArray(meal.items) && meal.items.length > 0 ? meal.items[0] : null;
+                const leadEmoji = leadItem?.emoji || '🥗';
+                const leadBg = leadItem?.iconBgColor || '#FFEFE6';
+                return (
+                  <button
+                    type="button"
+                    key={meal.id}
+                    onClick={() => handleSelectMeal(meal)}
+                    className={`nl-meal-item-btn ${selectedMeal?.id === meal.id ? 'nl-meal-item-active' : ''}`}
+                  >
+                    <div className="nl-meal-item-header">
+                      <div className="nl-meal-header-left">
+                        <span
+                          className="nl-meal-emoji-badge"
+                          style={{ backgroundColor: leadBg }}
+                          aria-hidden="true"
+                        >
+                          {leadEmoji}
+                        </span>
+                        <span className="nl-meal-type-tag">{meal.mealType}</span>
+                      </div>
+                      <span className="nl-meal-time">{meal.loggedAtDisplay || meal.loggedAt}</span>
+                    </div>
+                    <div className="nl-meal-item-summary">
+                      <span data-testid={`kcal-${meal.id}`}>{meal.totalKcal} kcal</span>
+                      <span>{meal.totalWeightG}g</span>
+                    </div>
+                  </button>
+                );
+              })
             )}
           </div>
         </section>
@@ -130,6 +144,26 @@ export const MealLogDashboard = ({ initialData = [], userId }) => {
                   🏃 {Math.round((selectedMeal.totalKcal * portionRatio) / 10)} phút chạy bộ
                 </div>
               </div>
+
+              {Array.isArray(selectedMeal.items) && selectedMeal.items.length > 0 && (
+                <div className="nl-detail-items-list">
+                  {selectedMeal.items.map((item, idx) => (
+                    <div key={item.id || `${item.foodCode}-${idx}`} className="nl-detail-item-chip">
+                      <span
+                        className="nl-meal-emoji-badge"
+                        style={{ backgroundColor: item.iconBgColor || '#FFEFE6' }}
+                        aria-hidden="true"
+                      >
+                        {item.emoji || '🥗'}
+                      </span>
+                      <strong>{item.foodName}</strong>
+                      <span className="nl-detail-item-meta">
+                        {Math.round((item.calculatedKcal || 0) * portionRatio)} kcal • {Math.round((item.estimatedWeightG || 0) * portionRatio)}g
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* Tương tác mô phỏng giảm khẩu phần */}
               <div className="nl-portion-controller">
