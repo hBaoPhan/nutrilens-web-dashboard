@@ -17,12 +17,80 @@ export const setStoredToken = (token) => {
   }
 };
 
+export const getStoredRefreshToken = () => {
+  return localStorage.getItem('nutrilens_refresh_token');
+};
+
+export const setStoredRefreshToken = (token) => {
+  if (token) {
+    localStorage.setItem('nutrilens_refresh_token', token);
+  } else {
+    localStorage.removeItem('nutrilens_refresh_token');
+  }
+};
+
 const getAuthHeaders = () => {
   const token = getStoredToken();
   return {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {})
   };
+};
+
+let refreshPromise = null;
+
+export const refreshSessionToken = async () => {
+  const refreshToken = getStoredRefreshToken();
+  if (!refreshToken) {
+    return null;
+  }
+  if (refreshPromise) {
+    return refreshPromise;
+  }
+  refreshPromise = (async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken })
+      });
+      if (!response.ok) {
+        setStoredToken(null);
+        setStoredRefreshToken(null);
+        return null;
+      }
+      const data = await response.json();
+      const payload = data.data || data;
+      if (payload.token) {
+        setStoredToken(payload.token);
+      }
+      if (payload.refreshToken) {
+        setStoredRefreshToken(payload.refreshToken);
+      }
+      return payload.token || null;
+    } catch {
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+  return refreshPromise;
+};
+
+export const fetchWithAuth = async (url, options = {}) => {
+  const mergedHeaders = { ...getAuthHeaders(), ...(options.headers || {}) };
+  let response = await fetch(url, { ...options, headers: mergedHeaders });
+  if (response.status === 401 && getStoredRefreshToken()) {
+    const newToken = await refreshSessionToken();
+    if (newToken) {
+      const retryHeaders = {
+        ...mergedHeaders,
+        Authorization: `Bearer ${newToken}`
+      };
+      response = await fetch(url, { ...options, headers: retryHeaders });
+    }
+  }
+  return response;
 };
 
 export const authApi = {
@@ -36,17 +104,39 @@ export const authApi = {
       throw new Error(`Đăng nhập thất bại (Mã lỗi ${response.status})`);
     }
     const data = await response.json();
-    const token = data.token || (data.data && data.data.token);
-    if (token) {
-      setStoredToken(token);
+    const payload = data.data || data;
+    if (payload.token) {
+      setStoredToken(payload.token);
     }
-    return data.data || data;
+    if (payload.refreshToken) {
+      setStoredRefreshToken(payload.refreshToken);
+    }
+    return payload;
+  },
+
+  refresh: refreshSessionToken,
+
+  logout: async () => {
+    const token = getStoredToken();
+    const refreshToken = getStoredRefreshToken();
+    try {
+      if (token) {
+        await fetch(`${API_BASE_URL}/auth/logout`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ refreshToken: refreshToken || '' })
+        });
+      }
+    } catch {
+      // Clear local credentials even if network is unreachable
+    } finally {
+      setStoredToken(null);
+      setStoredRefreshToken(null);
+    }
   },
 
   getCurrentUser: async () => {
-    const response = await fetch(`${API_BASE_URL}/auth/me`, {
-      headers: getAuthHeaders()
-    });
+    const response = await fetchWithAuth(`${API_BASE_URL}/auth/me`);
     if (!response.ok) {
       throw new Error('Chưa đăng nhập hoặc phiên làm việc đã hết hạn');
     }
