@@ -186,7 +186,7 @@ export const OverviewTab = ({
 
   const servicesList = [
     { name: 'API Gateway (Spring Cloud)', port: 'Port 8080 · JWT & Redis Rate Limit', status: healthMap.apiGateway || systemStats?.springBootStatus || 'UP' },
-    { name: 'Auth Service (RBAC & Users)', port: 'Port 8081 · nutrilens-auth-db', status: healthMap.authService || systemStats?.springBootStatus || 'UP' },
+    { name: 'Auth Service (Tài khoản & Xác thực)', port: 'Port 8081 · nutrilens-auth-db', status: healthMap.authService || systemStats?.springBootStatus || 'UP' },
     { name: 'Nutrition Service (Foods & Tips)', port: 'Port 8082 · nutrilens-nutrition-db', status: healthMap.nutritionService || systemStats?.springBootStatus || 'UP' },
     { name: 'Meal Service (AR Logs & Stats)', port: 'Port 8083 · nutrilens-meal-db', status: healthMap.mealService || systemStats?.springBootStatus || 'UP' },
     { name: 'FastAPI YOLOv8-seg & RAG AI', port: 'Port 8000 · Vision & Clinical Chatbot', status: healthMap.aiService || systemStats?.aiServiceStatus || 'UP' },
@@ -503,7 +503,7 @@ export const OverviewTab = ({
             className="nl-action-btn"
           >
             <span className="nl-action-title">Quản lý Người dùng</span>
-            <span className="nl-action-desc">Phân quyền RBAC, khóa tài khoản &amp; xem BMI</span>
+            <span className="nl-action-desc">Phân quyền, khóa tài khoản &amp; xem BMI</span>
           </button>
 
           <button

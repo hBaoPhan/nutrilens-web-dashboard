@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { AdminLayout, NAV_TABS } from './components/AdminLayout';
+import { AdminAccessGate } from './components/AdminAccessGate';
 import { OverviewTab } from './components/OverviewTab';
 import { UsersManagementTab } from './components/UsersManagementTab';
 import { FoodDatabaseTab } from './components/FoodDatabaseTab';
@@ -17,8 +18,11 @@ export const App = () => {
   const [systemStats, setSystemStats] = useState(null);
   const [statsDays, setStatsDays] = useState(7);
   const [currentUser, setCurrentUser] = useState(null);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+
+  const isAdmin = currentUser?.role === 'ROLE_ADMIN';
 
   const loadStats = useCallback(async (daysToLoad = statsDays) => {
     try {
@@ -29,7 +33,6 @@ export const App = () => {
     }
   }, [statsDays]);
 
-  // Load Initial System Data
   const loadData = useCallback(async (daysOverride) => {
     setIsLoading(true);
     try {
@@ -52,30 +55,62 @@ export const App = () => {
     }
   }, [statsDays]);
 
-  // Check existing session on mount
+  // Verify existing session on mount; only load dashboard data if authenticated as Admin
   useEffect(() => {
-    loadData();
+    let active = true;
+    setIsCheckingAuth(true);
     authApi.getCurrentUser()
-      .then((user) => setCurrentUser(user))
-      .catch(() => setCurrentUser(null));
-  }, [loadData]);
+      .then((user) => {
+        if (!active) return;
+        setCurrentUser(user);
+      })
+      .catch(() => {
+        if (!active) return;
+        setCurrentUser(null);
+      })
+      .finally(() => {
+        if (active) setIsCheckingAuth(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isAdmin) {
+      loadData(statsDays);
+    }
+  }, [isAdmin, loadData, statsDays]);
 
   const handleStatsDaysChange = async (days) => {
     setStatsDays(days);
-    await loadStats(days);
+    if (isAdmin) {
+      await loadStats(days);
+    }
   };
 
   // Auth Handlers
   const handleLogin = async (username, password) => {
     const authData = await authApi.login(username, password);
     setCurrentUser(authData);
-    await loadData(statsDays);
+    if (authData?.role === 'ROLE_ADMIN') {
+      await loadData(statsDays);
+    }
   };
 
   const handleLogout = async () => {
     await authApi.logout();
     setCurrentUser(null);
+    setFoods([]);
+    setMealLogs([]);
+    setTips([]);
     setSystemStats(null);
+    setActiveTab(NAV_TABS.OVERVIEW);
+  };
+
+  const handleSwitchAccount = async () => {
+    await handleLogout();
+    setIsLoginModalOpen(true);
   };
 
   // Food Management Handlers
@@ -135,54 +170,74 @@ export const App = () => {
       activeTab={activeTab}
       onTabChange={setActiveTab}
       currentUser={currentUser}
+      isAdmin={isAdmin}
       onOpenLogin={() => setIsLoginModalOpen(true)}
       onLogout={handleLogout}
     >
-      {isLoading && (
-        <div className="nl-kpi-footer-muted" role="status">
-          Đang đồng bộ dữ liệu hệ thống...
+      {isCheckingAuth ? (
+        <div className="nl-gate-wrapper">
+          <div className="nl-gate-card" role="status">
+            <p className="nl-gate-description">Đang kiểm tra phiên đăng nhập Quản trị viên...</p>
+          </div>
         </div>
-      )}
-
-      {activeTab === NAV_TABS.OVERVIEW && (
-        <OverviewTab
-          foods={foods}
-          mealLogs={mealLogs}
-          tips={tips}
-          systemStats={systemStats}
-          statsDays={statsDays}
-          onStatsDaysChange={handleStatsDaysChange}
-          onNavigateTab={setActiveTab}
-        />
-      )}
-
-      {activeTab === NAV_TABS.USERS && (
-        <UsersManagementTab
+      ) : !isAdmin ? (
+        <AdminAccessGate
           currentUser={currentUser}
           onOpenLogin={() => setIsLoginModalOpen(true)}
-          onStatsInvalidated={() => loadStats(statsDays)}
+          onSwitchAccount={handleSwitchAccount}
         />
-      )}
+      ) : (
+        <>
+          {isLoading && (
+            <div className="nl-kpi-footer-muted" role="status">
+              Đang đồng bộ dữ liệu hệ thống...
+            </div>
+          )}
 
-      {activeTab === NAV_TABS.FOODS && (
-        <FoodDatabaseTab
-          foods={foods}
-          onAddFood={handleAddFood}
-          onUpdateFood={handleUpdateFood}
-          onDeleteFood={handleDeleteFood}
-        />
-      )}
+          {activeTab === NAV_TABS.OVERVIEW && (
+            <OverviewTab
+              foods={foods}
+              mealLogs={mealLogs}
+              tips={tips}
+              systemStats={systemStats}
+              statsDays={statsDays}
+              onStatsDaysChange={handleStatsDaysChange}
+              onNavigateTab={setActiveTab}
+            />
+          )}
 
-      {activeTab === NAV_TABS.MEAL_LOGS && (
-        <MealLogDashboard initialData={mealLogs} userId={1} />
-      )}
+          {activeTab === NAV_TABS.USERS && (
+            <UsersManagementTab
+              currentUser={currentUser}
+              onOpenLogin={() => setIsLoginModalOpen(true)}
+              onStatsInvalidated={() => loadStats(statsDays)}
+            />
+          )}
 
-      {activeTab === NAV_TABS.TIPS && (
-        <NutritionTipsTab
-          tips={tips}
-          onAddTip={handleAddTip}
-          onDeleteTip={handleDeleteTip}
-        />
+          {activeTab === NAV_TABS.FOODS && (
+            <FoodDatabaseTab
+              foods={foods}
+              onAddFood={handleAddFood}
+              onUpdateFood={handleUpdateFood}
+              onDeleteFood={handleDeleteFood}
+            />
+          )}
+
+          {activeTab === NAV_TABS.MEAL_LOGS && (
+            <MealLogDashboard initialData={mealLogs} userId={1} />
+          )}
+
+          {activeTab === NAV_TABS.TIPS && (
+            <NutritionTipsTab
+              tips={tips}
+              onAddTip={handleAddTip}
+              onDeleteTip={handleDeleteTip}
+            />
+          )}
+
+          {/* Floating Clinical AI Nutritionist Chatbot (Admin only) */}
+          <NutritionChatbotDrawer currentUser={currentUser} />
+        </>
       )}
 
       <LoginModal
@@ -190,9 +245,6 @@ export const App = () => {
         onClose={() => setIsLoginModalOpen(false)}
         onLoginSuccess={handleLogin}
       />
-
-      {/* Floating Clinical AI Nutritionist Chatbot */}
-      <NutritionChatbotDrawer currentUser={currentUser} />
     </AdminLayout>
   );
 };

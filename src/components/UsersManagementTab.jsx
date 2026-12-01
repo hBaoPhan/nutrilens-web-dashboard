@@ -205,9 +205,9 @@ export const UsersManagementTab = ({ currentUser, onOpenLogin, onStatsInvalidate
           </div>
         </div>
         <div className="nl-users-state-box">
-          <h2 className="nl-users-state-title">Yêu cầu quyền Quản trị viên (ROLE_ADMIN)</h2>
+          <h2 className="nl-users-state-title">Yêu cầu quyền Quản trị viên</h2>
           <p className="nl-users-state-desc">
-            Danh sách tài khoản và thông tin sức khỏe người dùng được bảo vệ nghiêm ngặt bằng RBAC.
+            Danh sách tài khoản và thông tin sức khỏe người dùng được bảo vệ nghiêm ngặt.
             Vui lòng đăng nhập bằng tài khoản Quản trị viên để tiếp tục.
           </p>
           {onOpenLogin && (
@@ -625,9 +625,9 @@ export const UsersManagementTab = ({ currentUser, onOpenLogin, onStatsInvalidate
                     onChange={(e) => setPendingRole(e.target.value)}
                     className="nl-role-select-full"
                   >
-                    <option value="ROLE_USER">Người dùng (ROLE_USER)</option>
-                    <option value="ROLE_NUTRITIONIST">Chuyên gia dinh dưỡng (ROLE_NUTRITIONIST)</option>
-                    <option value="ROLE_ADMIN">Quản trị viên (ROLE_ADMIN)</option>
+                    <option value="ROLE_USER">Người dùng</option>
+                    <option value="ROLE_NUTRITIONIST">Chuyên gia dinh dưỡng</option>
+                    <option value="ROLE_ADMIN">Quản trị viên</option>
                   </select>
                   <button
                     type="button"

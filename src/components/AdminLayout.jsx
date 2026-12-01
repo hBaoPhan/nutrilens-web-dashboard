@@ -80,6 +80,7 @@ export const AdminLayout = ({
   activeTab,
   onTabChange,
   currentUser,
+  isAdmin = true,
   onOpenLogin,
   onLogout,
   children
@@ -97,21 +98,23 @@ export const AdminLayout = ({
             </div>
           </div>
 
-          {/* Desktop Navigation Tabs */}
-          <nav className="nl-desktop-nav" aria-label="Điều hướng chính">
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onTabChange(item.id)}
-                className={`nl-nav-tab ${activeTab === item.id ? 'nl-nav-tab-active' : ''}`}
-                aria-current={activeTab === item.id ? 'page' : undefined}
-              >
-                <NavIcon name={item.id} />
-                <span>{item.label}</span>
-              </button>
-            ))}
-          </nav>
+          {/* Desktop Navigation Tabs (visible only to authenticated Admins) */}
+          {isAdmin && (
+            <nav className="nl-desktop-nav" aria-label="Điều hướng chính">
+              {NAV_ITEMS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onTabChange(item.id)}
+                  className={`nl-nav-tab ${activeTab === item.id ? 'nl-nav-tab-active' : ''}`}
+                  aria-current={activeTab === item.id ? 'page' : undefined}
+                >
+                  <NavIcon name={item.id} />
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </nav>
+          )}
 
           {/* Controls & Auth State */}
           <div className="nl-controls-section">
@@ -147,23 +150,25 @@ export const AdminLayout = ({
         {children}
       </main>
 
-      {/* Mobile-First Bottom Navigation Bar (5 tabs max, hidden on Desktop) */}
-      <nav className="nl-mobile-bottom-nav" aria-label="Điều hướng di động">
-        {NAV_ITEMS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => onTabChange(item.id)}
-            className={`nl-mobile-nav-item ${activeTab === item.id ? 'nl-mobile-nav-item-active' : ''}`}
-            aria-current={activeTab === item.id ? 'page' : undefined}
-          >
-            <span className="nl-mobile-nav-icon">
-              <NavIcon name={item.id} />
-            </span>
-            <span>{item.mobileLabel}</span>
-          </button>
-        ))}
-      </nav>
+      {/* Mobile-First Bottom Navigation Bar (visible only to authenticated Admins) */}
+      {isAdmin && (
+        <nav className="nl-mobile-bottom-nav" aria-label="Điều hướng di động">
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onTabChange(item.id)}
+              className={`nl-mobile-nav-item ${activeTab === item.id ? 'nl-mobile-nav-item-active' : ''}`}
+              aria-current={activeTab === item.id ? 'page' : undefined}
+            >
+              <span className="nl-mobile-nav-icon">
+                <NavIcon name={item.id} />
+              </span>
+              <span>{item.mobileLabel}</span>
+            </button>
+          ))}
+        </nav>
+      )}
     </div>
   );
 };

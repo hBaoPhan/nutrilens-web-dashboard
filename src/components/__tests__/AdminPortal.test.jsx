@@ -5,6 +5,7 @@ import { OverviewTab } from '../OverviewTab';
 import { FoodDatabaseTab } from '../FoodDatabaseTab';
 import { NutritionTipsTab } from '../NutritionTipsTab';
 import { UsersManagementTab } from '../UsersManagementTab';
+import { AdminAccessGate } from '../AdminAccessGate';
 import { adminApi, mealLogApi } from '../../services/api';
 
 const mockFoods = [
@@ -114,12 +115,26 @@ describe('Admin Portal Components', () => {
     expect(onDaysChange).toHaveBeenCalledWith(30);
   });
 
-  it('guards UsersManagementTab behind ROLE_ADMIN when unauthenticated', () => {
+  it('guards UsersManagementTab behind Admin login without technical RBAC/ROLE_ADMIN copy', () => {
     const onOpenLogin = vi.fn();
-    render(<UsersManagementTab currentUser={null} onOpenLogin={onOpenLogin} />);
+    const { container } = render(<UsersManagementTab currentUser={null} onOpenLogin={onOpenLogin} />);
 
-    expect(screen.getByText(/Yêu cầu quyền Quản trị viên/i)).toBeDefined();
+    expect(screen.getByText('Yêu cầu quyền Quản trị viên')).toBeDefined();
+    expect(container.textContent).not.toContain('ROLE_ADMIN');
+    expect(container.textContent).not.toContain('RBAC');
     fireEvent.click(screen.getByRole('button', { name: /Đăng nhập Quản trị viên/i }));
+    expect(onOpenLogin).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders AdminAccessGate cleanly when unauthenticated or non-admin without RBAC/ROLE_ADMIN text', () => {
+    const onOpenLogin = vi.fn();
+    const { container } = render(<AdminAccessGate currentUser={null} onOpenLogin={onOpenLogin} />);
+
+    expect(screen.getByText('Yêu cầu quyền Quản trị viên')).toBeDefined();
+    expect(container.textContent).not.toContain('ROLE_ADMIN');
+    expect(container.textContent).not.toContain('RBAC');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập Quản trị viên' }));
     expect(onOpenLogin).toHaveBeenCalledTimes(1);
   });
 
