@@ -167,8 +167,20 @@ export const mealLogApi = {
       const url = userId
         ? `${API_BASE_URL}/nutrition/meal-logs?userId=${userId}`
         : `${API_BASE_URL}/nutrition/meal-logs`;
-      const response = await fetch(url, { headers: getAuthHeaders() });
+      const response = await fetchWithAuth(url);
       if (!response.ok) throw new Error('Không thể tải nhật ký bữa ăn');
+      const data = await response.json();
+      return Array.isArray(data) ? data : (data.data || []);
+    } catch {
+      return [];
+    }
+  },
+
+  getMealLogsByUsername: async (username, limit = 5) => {
+    try {
+      const url = `${API_BASE_URL}/nutrition/meal-logs?username=${encodeURIComponent(username)}&page=0&size=${limit}`;
+      const response = await fetchWithAuth(url);
+      if (!response.ok) return [];
       const data = await response.json();
       return Array.isArray(data) ? data : (data.data || []);
     } catch {
@@ -238,11 +250,10 @@ export const tipsApi = {
 };
 
 export const adminApi = {
-  getStats: async () => {
+  getStats: async (days = 7) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/admin/stats`, {
-        headers: getAuthHeaders()
-      });
+      const safeDays = Math.min(90, Math.max(1, Number(days) || 7));
+      const response = await fetchWithAuth(`${API_BASE_URL}/admin/stats?days=${safeDays}`);
       if (!response.ok) throw new Error('Không thể tải dữ liệu thống kê');
       const data = await response.json();
       return data.data || data;
@@ -253,11 +264,86 @@ export const adminApi = {
         totalUsers: 0,
         totalTips: 0,
         averageKcalPerMeal: 0,
+        activeUsersCount: 0,
+        lockedUsersCount: 0,
+        newUsersLast7Days: 0,
+        dauCount: 0,
+        wauCount: 0,
+        todayMealLogs: 0,
+        averageAiConfidence: 0,
+        lowConfidenceItemsCount: 0,
+        waterGoalCompletionRate: 0,
+        totalChatConversations: 0,
+        totalChatMessages: 0,
+        dailyActivityTrend: [],
+        topScannedFoods: [],
+        mealTypeDistribution: {},
+        fitnessGoalDistribution: {},
+        roleDistribution: {},
+        macroAverageBreakdown: { proteinG: 0, carbG: 0, fatG: 0 },
+        topHealthConditions: [],
+        topAllergies: [],
+        serviceHealth: {},
         springBootStatus: 'OFFLINE',
         aiServiceStatus: 'OFFLINE',
         databaseStatus: 'OFFLINE'
       };
     }
+  },
+
+  getUsers: async ({ search = '', role = 'ALL', isActive = 'ALL', fitnessGoal = 'ALL', page = 0, size = 15 } = {}) => {
+    const params = new URLSearchParams();
+    params.set('page', String(page));
+    params.set('size', String(size));
+    if (search && search.trim()) params.set('search', search.trim());
+    if (role && role !== 'ALL') params.set('role', role);
+    if (isActive === 'ACTIVE') params.set('isActive', 'true');
+    if (isActive === 'LOCKED') params.set('isActive', 'false');
+    if (fitnessGoal && fitnessGoal !== 'ALL') params.set('fitnessGoal', fitnessGoal);
+
+    const response = await fetchWithAuth(`${API_BASE_URL}/admin/users?${params.toString()}`);
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || `Không thể tải danh sách người dùng (Mã ${response.status})`);
+    }
+    const data = await response.json();
+    return data.data || data;
+  },
+
+  getUserById: async (id) => {
+    const response = await fetchWithAuth(`${API_BASE_URL}/admin/users/${id}`);
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || 'Không thể tải thông tin người dùng');
+    }
+    const data = await response.json();
+    return data.data || data;
+  },
+
+  updateUserRole: async (id, role) => {
+    const response = await fetchWithAuth(`${API_BASE_URL}/admin/users/${id}/role`, {
+      method: 'PATCH',
+      body: JSON.stringify({ role })
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || 'Cập nhật vai trò người dùng thất bại');
+    }
+    const data = await response.json();
+    return data.data || data;
+  },
+
+  updateUserStatus: async (id, isActive, reason = '') => {
+    const response = await fetchWithAuth(`${API_BASE_URL}/admin/users/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isActive, reason })
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || 'Cập nhật trạng thái tài khoản thất bại');
+    }
+    const data = await response.json();
+    return data.data || data;
   },
 
   createFood: async (foodData) => {

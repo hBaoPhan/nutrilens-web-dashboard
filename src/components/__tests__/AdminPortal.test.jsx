@@ -1,9 +1,11 @@
 import React from 'react';
-import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { OverviewTab } from '../OverviewTab';
 import { FoodDatabaseTab } from '../FoodDatabaseTab';
 import { NutritionTipsTab } from '../NutritionTipsTab';
+import { UsersManagementTab } from '../UsersManagementTab';
+import { adminApi, mealLogApi } from '../../services/api';
 
 const mockFoods = [
   {
@@ -41,21 +43,143 @@ const mockTips = [
   { id: 1, title: 'Uống nước', content: 'Uống đủ 2L nước', category: 'HYDRATION', targetGoal: 'GENERAL' }
 ];
 
+const mockSystemStats = {
+  totalUsers: 24,
+  activeUsersCount: 22,
+  lockedUsersCount: 2,
+  newUsersLast7Days: 5,
+  dauCount: 8,
+  wauCount: 18,
+  totalFoods: 40,
+  totalMealLogs: 120,
+  todayMealLogs: 12,
+  totalTips: 10,
+  averageKcalPerMeal: 500,
+  averageAiConfidence: 92.4,
+  lowConfidenceItemsCount: 1,
+  waterGoalCompletionRate: 75.0,
+  totalChatConversations: 14,
+  totalChatMessages: 86,
+  dailyActivityTrend: [
+    { date: '2026-11-30', mealScans: 10, newUsers: 2, avgKcal: 510 },
+    { date: '2026-12-01', mealScans: 12, newUsers: 3, avgKcal: 495 }
+  ],
+  topScannedFoods: [
+    { foodCode: 'VIET_PHO_BO', foodName: 'Phở Bò Tái Nạm', scanCount: 25, avgKcal: 485, avgWeightG: 520 }
+  ],
+  mealTypeDistribution: { BREAKFAST: 30, LUNCH: 50, DINNER: 35, SNACK: 5 },
+  fitnessGoalDistribution: { LOSE_WEIGHT: 12, MAINTAIN: 8, GAIN_MUSCLE: 4 },
+  macroAverageBreakdown: { proteinG: 30, carbG: 55, fatG: 15 },
+  topHealthConditions: [{ label: 'Tiểu đường', count: 4 }],
+  topAllergies: [{ label: 'Hải sản', count: 3 }],
+  serviceHealth: {
+    apiGateway: 'UP',
+    authService: 'UP',
+    nutritionService: 'UP',
+    mealService: 'UP',
+    aiService: 'UP',
+    database: 'UP'
+  }
+};
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe('Admin Portal Components', () => {
-  it('renders OverviewTab and calculates average calories accurately', () => {
-    render(<OverviewTab foods={mockFoods} mealLogs={mockMealLogs} tips={mockTips} onNavigateTab={() => {}} />);
-    
-    // Average of 600 and 400 is 500
-    expect(screen.getByText('500')).toBeDefined();
-    // Microservice status
-    expect(screen.getByText('Spring Boot Backend Core')).toBeDefined();
-    expect(screen.getByText('FastAPI YOLOv8-seg Service')).toBeDefined();
+  it('renders OverviewTab with KPIs, trend chart, top foods, and clinical insights', () => {
+    const onDaysChange = vi.fn();
+    render(
+      <OverviewTab
+        foods={mockFoods}
+        mealLogs={mockMealLogs}
+        tips={mockTips}
+        systemStats={mockSystemStats}
+        statsDays={7}
+        onStatsDaysChange={onDaysChange}
+        onNavigateTab={() => {}}
+      />
+    );
+
+    expect(screen.getByTestId('kpi-total-users').textContent).toBe('24');
+    expect(screen.getByTestId('kpi-avg-kcal').textContent).toBe('500');
+    expect(screen.getByText('92.4%')).toBeDefined();
+    expect(screen.getByText('Phở Bò Tái Nạm')).toBeDefined();
+    expect(screen.getByText('Tiểu đường (4)')).toBeDefined();
+    expect(screen.getByText('Hải sản (3)')).toBeDefined();
+    expect(screen.getByText('API Gateway (Spring Cloud)')).toBeDefined();
+    expect(screen.getByText('FastAPI YOLOv8-seg & RAG AI')).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: '30 ngày' }));
+    expect(onDaysChange).toHaveBeenCalledWith(30);
+  });
+
+  it('guards UsersManagementTab behind ROLE_ADMIN when unauthenticated', () => {
+    const onOpenLogin = vi.fn();
+    render(<UsersManagementTab currentUser={null} onOpenLogin={onOpenLogin} />);
+
+    expect(screen.getByText(/Yêu cầu quyền Quản trị viên/i)).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: /Đăng nhập Quản trị viên/i }));
+    expect(onOpenLogin).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads users for admin and opens detail drawer with clinical profile and self-guard', async () => {
+    vi.spyOn(adminApi, 'getUsers').mockResolvedValue({
+      content: [
+        {
+          id: 1,
+          username: 'admin',
+          email: 'admin@nutrilens.vn',
+          fullName: 'Quản Trị Hệ Thống',
+          role: 'ROLE_ADMIN',
+          isActive: true,
+          bmi: 22.1,
+          heightCm: 172,
+          weightKg: 65,
+          dailyCalorieGoal: 2100,
+          fitnessGoal: 'MAINTAIN',
+          activityLevel: 'MODERATE',
+          healthConditions: 'Cao huyết áp',
+          allergies: 'Đậu phộng'
+        }
+      ],
+      page: 0,
+      size: 15,
+      totalElements: 1,
+      totalPages: 1
+    });
+    vi.spyOn(mealLogApi, 'getMealLogsByUsername').mockResolvedValue([
+      { id: 10, foodName: 'Cơm Tấm', mealType: 'LUNCH', totalKcal: 620 }
+    ]);
+
+    render(
+      <UsersManagementTab
+        currentUser={{ username: 'admin', role: 'ROLE_ADMIN' }}
+        onOpenLogin={() => {}}
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Quản Trị Hệ Thống').length).toBeGreaterThan(0);
+    });
+
+    const detailBtn = screen.getAllByRole('button', { name: /Chi tiết/i })[0];
+    fireEvent.click(detailBtn);
+
+    await waitFor(() => {
+      const dialog = screen.getByRole('dialog');
+      expect(within(dialog).getByText(/Bệnh lý: Cao huyết áp/i)).toBeDefined();
+      expect(within(dialog).getByText(/Dị ứng: Đậu phộng/i)).toBeDefined();
+      expect(within(dialog).getByText('Cơm Tấm')).toBeDefined();
+    });
+
+    const lockBtn = screen.getByRole('button', { name: /Khóa tài khoản/i });
+    expect(lockBtn.disabled).toBe(true);
   });
 
   it('filters food database when searching food name in FoodDatabaseTab', () => {
     render(<FoodDatabaseTab foods={mockFoods} />);
 
-    // Since both mobile card and desktop table are rendered in DOM for responsive CSS
     expect(screen.getAllByText('Cơm Tấm Sườn Bì Chả').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Phở Bò Tái Nạm').length).toBeGreaterThan(0);
 

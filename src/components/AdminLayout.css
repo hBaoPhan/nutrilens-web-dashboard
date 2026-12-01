@@ -226,21 +226,31 @@ textarea {
   justify-content: center;
   background: transparent;
   border: none;
-  padding: 0.25rem 0.5rem;
+  min-height: 44px;
+  padding: 0.25rem 0.25rem;
   color: #64748b;
   font-size: 0.6875rem;
   font-weight: 500;
   cursor: pointer;
   flex: 1;
+  gap: 0.1875rem;
   transition: color 0.15s ease-in-out;
 }
 
 .nl-mobile-nav-icon {
-  font-size: 1.125rem;
-  margin-bottom: 0.125rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .nl-mobile-nav-item-active {
   color: #059669;
   font-weight: 700;
+}
+
+.nl-nav-tab:focus-visible,
+.nl-auth-btn:focus-visible,
+.nl-mobile-nav-item:focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
 }
