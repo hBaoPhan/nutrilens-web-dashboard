@@ -788,7 +788,7 @@ export const UsersManagementTab = ({ currentUser, onOpenLogin, onStatsInvalidate
 
             {/* Recent Meal Logs */}
             <section className="nl-drawer-section">
-              <h2 className="nl-drawer-section-title">Nhật ký quét AR 3D gần nhất</h2>
+              <h2 className="nl-drawer-section-title">Nhật ký bữa ăn gần nhất</h2>
               {loadingMeals ? (
                 <p className="nl-clinical-none">Đang tải lịch sử bữa ăn...</p>
               ) : userMealLogs.length === 0 ? (
@@ -798,7 +798,7 @@ export const UsersManagementTab = ({ currentUser, onOpenLogin, onStatsInvalidate
                   {userMealLogs.map((log) => (
                     <div key={log.id} className="nl-recent-meal-item">
                       <div>
-                        <div className="nl-recent-meal-name">{log.foodName || 'Bữa ăn AR'}</div>
+                        <div className="nl-recent-meal-name">{log.foodName || 'Bữa ăn NutriLens'}</div>
                         <div className="nl-recent-meal-meta">
                           {log.mealType} · {log.loggedAtDisplay || formatDateTime(log.loggedAt)}
                         </div>

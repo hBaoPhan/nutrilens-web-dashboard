@@ -72,7 +72,7 @@ const NAV_ITEMS = [
   { id: NAV_TABS.OVERVIEW, label: 'Tổng quan', mobileLabel: 'Tổng quan' },
   { id: NAV_TABS.USERS, label: 'Người dùng', mobileLabel: 'Người dùng' },
   { id: NAV_TABS.FOODS, label: 'CSDL Món ăn', mobileLabel: 'Món ăn' },
-  { id: NAV_TABS.MEAL_LOGS, label: 'Nhật ký AR 3D', mobileLabel: 'Nhật ký' },
+  { id: NAV_TABS.MEAL_LOGS, label: 'Nhật ký bữa ăn', mobileLabel: 'Nhật ký' },
   { id: NAV_TABS.TIPS, label: 'Lời khuyên', mobileLabel: 'Lời khuyên' }
 ];
 
@@ -93,7 +93,7 @@ export const AdminLayout = ({
           <div className="nl-brand-section">
             <div className="nl-brand-logo" aria-hidden="true">NL</div>
             <div className="nl-brand-text">
-              <span className="nl-brand-title">AR NutriLens Admin</span>
+              <span className="nl-brand-title">NutriLens Admin</span>
               <span className="nl-brand-badge">Operations &amp; Nutrition Control Center</span>
             </div>
           </div>

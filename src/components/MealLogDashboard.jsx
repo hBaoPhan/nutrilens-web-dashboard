@@ -130,14 +130,14 @@ export const MealLogDashboard = ({ initialData = [], userId }) => {
   return (
     <div className="nl-dashboard-container">
       <header className="nl-header">
-        <h1 className="nl-title">AR NutriLens - Bảng Nhật Ký Dinh Dưỡng 3D</h1>
+        <h1 className="nl-title">NutriLens - Bảng Nhật Ký Dinh Dưỡng</h1>
         <span className="nl-status-pill">Hệ thống MySQL 8.0 Sẵn sàng</span>
       </header>
 
       <div className="nl-main-grid">
-        {/* Cột trái: Danh sách các bữa ăn đã quét AR */}
+        {/* Cột trái: Danh sách các bữa ăn đã quét */}
         <section className="nl-meal-list-section">
-          <h2 className="nl-section-title">Lịch sử quét AR</h2>
+          <h2 className="nl-section-title">Lịch sử quét món ăn</h2>
           <input
             type="search"
             aria-label="Lọc lịch sử quét theo người dùng hoặc món ăn"
@@ -198,7 +198,7 @@ export const MealLogDashboard = ({ initialData = [], userId }) => {
               <div className="nl-detail-header">
                 <div>
                   <h3 className="nl-detail-title">{selectedMeal.foodName || 'Chi tiết bữa ăn'}</h3>
-                  <p className="nl-detail-subtitle">Tính toán thể tích từ AR Depth Map &amp; Khối lượng riêng</p>
+                  <p className="nl-detail-subtitle">Tính toán dinh dưỡng từ thể tích món ăn &amp; khối lượng riêng</p>
                   {selectedScanner && (
                     <div className="nl-detail-scanner-pill" data-testid="detail-scanner-badge">
                       <ScannerIcon />

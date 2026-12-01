@@ -77,7 +77,7 @@ const ActivityTrendChart = ({ points = [] }) => {
         viewBox={`0 0 ${width} ${height}`}
         className="nl-trend-svg"
         role="img"
-        aria-label="Biểu đồ xu hướng lượt quét AR 3D và người dùng đăng ký mới theo ngày"
+        aria-label="Biểu đồ xu hướng lượt quét bữa ăn và người dùng đăng ký mới theo ngày"
       >
         {yTicks.map((tick) => {
           const y = toY(tick);
@@ -107,7 +107,7 @@ const ActivityTrendChart = ({ points = [] }) => {
         {scanCoords.map((c, idx) => (
           <g key={`pt-${c.date}`}>
             <circle cx={c.x} cy={c.y} r="3.5" fill="#059669">
-              <title>{`${shortDateLabel(c.date)}: ${c.val} lượt quét AR`}</title>
+              <title>{`${shortDateLabel(c.date)}: ${c.val} lượt quét bữa ăn`}</title>
             </circle>
             {(idx % labelStride === 0 || idx === scanCoords.length - 1) && (
               <text x={c.x} y={height - 8} textAnchor="middle" className="nl-chart-axis-text">
@@ -188,7 +188,7 @@ export const OverviewTab = ({
     { name: 'API Gateway (Spring Cloud)', port: 'Port 8080 · JWT & Redis Rate Limit', status: healthMap.apiGateway || systemStats?.springBootStatus || 'UP' },
     { name: 'Auth Service (Tài khoản & Xác thực)', port: 'Port 8081 · nutrilens-auth-db', status: healthMap.authService || systemStats?.springBootStatus || 'UP' },
     { name: 'Nutrition Service (Foods & Tips)', port: 'Port 8082 · nutrilens-nutrition-db', status: healthMap.nutritionService || systemStats?.springBootStatus || 'UP' },
-    { name: 'Meal Service (AR Logs & Stats)', port: 'Port 8083 · nutrilens-meal-db', status: healthMap.mealService || systemStats?.springBootStatus || 'UP' },
+    { name: 'Meal Service (Nhật ký & Thống kê)', port: 'Port 8083 · nutrilens-meal-db', status: healthMap.mealService || systemStats?.springBootStatus || 'UP' },
     { name: 'FastAPI YOLOv8-seg & RAG AI', port: 'Port 8000 · Vision & Clinical Chatbot', status: healthMap.aiService || systemStats?.aiServiceStatus || 'UP' },
     { name: 'MySQL 8.0 Cluster & Redis', port: 'Ports 3308-3310 · utf8mb4_unicode_ci', status: healthMap.database || systemStats?.databaseStatus || 'UP' }
   ];
@@ -197,9 +197,9 @@ export const OverviewTab = ({
     <div className="nl-overview-container">
       <div className="nl-overview-header-row">
         <div>
-          <h1 className="nl-overview-heading">Tổng Quan &amp; Thống Kê AR-NutriLens</h1>
+          <h1 className="nl-overview-heading">Tổng Quan &amp; Thống Kê NutriLens</h1>
           <p className="nl-overview-subheading">
-            Theo dõi tăng trưởng người dùng, chất lượng nhận diện AR 3D, hành vi dinh dưỡng và sức khỏe hệ thống
+            Theo dõi tăng trưởng người dùng, chất lượng nhận diện món ăn, hành vi dinh dưỡng và sức khỏe hệ thống
           </p>
         </div>
 
@@ -265,7 +265,7 @@ export const OverviewTab = ({
           className="nl-kpi-card nl-kpi-card-interactive"
         >
           <div className="nl-kpi-top">
-            <span className="nl-kpi-label">Lượt quét AR 3D</span>
+            <span className="nl-kpi-label">Lượt quét bữa ăn</span>
             <span className="nl-kpi-icon-badge" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -340,7 +340,7 @@ export const OverviewTab = ({
             <div className="nl-chart-legend">
               <span className="nl-legend-item">
                 <span className="nl-legend-line-emerald" />
-                <span>Lượt quét AR</span>
+                <span>Lượt quét bữa ăn</span>
               </span>
               <span className="nl-legend-item">
                 <span className="nl-legend-line-sky" />
@@ -520,7 +520,7 @@ export const OverviewTab = ({
             onClick={() => onNavigateTab(NAV_TABS.MEAL_LOGS)}
             className="nl-action-btn"
           >
-            <span className="nl-action-title">Nhật ký Quét AR 3D</span>
+            <span className="nl-action-title">Nhật ký bữa ăn</span>
             <span className="nl-action-desc">Hậu kiểm bóc tách thể tích &amp; khẩu phần</span>
           </button>
 

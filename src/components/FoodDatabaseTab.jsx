@@ -159,7 +159,7 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
         <div>
           <h1 className="nl-food-heading">Cơ Sở Dữ Liệu Dinh Dưỡng Thực Phẩm</h1>
           <p className="nl-food-subheading">
-            Hệ số khối lượng riêng (ρ, đơn vị g/cm³) dùng cho thuật toán phục dựng thể tích AR Depth Map
+            Hệ số khối lượng riêng (ρ, đơn vị g/cm³) dùng cho thuật toán ước lượng khối lượng &amp; thể tích món ăn
           </p>
         </div>
 
@@ -359,7 +359,7 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
         </table>
       </div>
 
-      {/* Modal Thêm / Chỉnh Sửa Món Ăn & Hệ số Thể tích AR */}
+      {/* Modal Thêm / Chỉnh Sửa Món Ăn & Hệ số Thể tích */}
       {isModalOpen && (
         <div className="nl-modal-backdrop" role="dialog" aria-modal="true">
           <div className="nl-food-modal-box">
@@ -379,7 +379,7 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
             <form onSubmit={handleFormSubmit} className="nl-food-modal-form">
               <div className="nl-icon-picker-section">
                 <label className="nl-form-label">
-                  Biểu tượng món ăn (Đồng bộ Unity AR &amp; Web Portal): <strong>{formData.emoji}</strong>
+                  Biểu tượng món ăn (Đồng bộ ứng dụng NutriLens &amp; Web Portal): <strong>{formData.emoji}</strong>
                 </label>
                 <div className="nl-icon-picker-grid">
                   {FOOD_ICON_PRESETS.map((preset) => (

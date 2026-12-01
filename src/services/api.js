@@ -1,5 +1,5 @@
 /**
- * AR NutriLens Web Portal - Secure API Client
+ * NutriLens Web Portal - Secure API Client
  * Stateless JWT authentication & defensive REST service integration
  */
 

@@ -20,7 +20,7 @@ const createWelcomeMessage = (text) => ({
     text ||
     'Xin chào! Tôi là Chuyên gia Dinh dưỡng NutriLens AI. Tôi có thể giúp gì cho mục tiêu thể trạng hoặc thực đơn ăn uống hôm nay của bạn?',
   timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-  modelSource: 'AR-NutriLens Clinical AI'
+  modelSource: 'NutriLens Clinical AI'
 });
 
 const formatHistoryTime = (isoOrTime) => {
@@ -133,7 +133,7 @@ export const NutritionChatbotDrawer = ({ currentUser }) => {
           role: m.role,
           content: m.content,
           timestamp: formatHistoryTime(m.timestamp),
-          modelSource: m.role === 'assistant' ? 'AR-NutriLens Clinical AI' : undefined
+          modelSource: m.role === 'assistant' ? 'NutriLens Clinical AI' : undefined
         }));
         shouldScrollToBottomRef.current = true;
         setMessages(hydrated);
