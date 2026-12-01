@@ -346,6 +346,46 @@ export const adminApi = {
     return data.data || data;
   },
 
+  getLoginHistory: async ({ username = '', eventType = 'ALL', page = 0, size = 20 } = {}) => {
+    const params = new URLSearchParams();
+    params.set('page', String(page));
+    params.set('size', String(size));
+    if (username && username.trim()) params.set('username', username.trim());
+    if (eventType && eventType !== 'ALL') params.set('eventType', eventType);
+
+    const response = await fetchWithAuth(`${API_BASE_URL}/admin/auth/login-history?${params.toString()}`);
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || `Không thể tải nhật ký đăng nhập (Mã ${response.status})`);
+    }
+    const data = await response.json();
+    return data.data || data;
+  },
+
+  getActiveSessions: async (username = '') => {
+    const query = username && username.trim()
+      ? `?username=${encodeURIComponent(username.trim())}`
+      : '';
+    const response = await fetchWithAuth(`${API_BASE_URL}/admin/auth/sessions${query}`);
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || `Không thể tải danh sách phiên hoạt động (Mã ${response.status})`);
+    }
+    const data = await response.json();
+    return Array.isArray(data) ? data : (data.data || []);
+  },
+
+  revokeSession: async (sessionId) => {
+    const response = await fetchWithAuth(`${API_BASE_URL}/admin/auth/sessions/${sessionId}`, {
+      method: 'DELETE'
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || 'Thu hồi phiên đăng nhập thất bại');
+    }
+    return response.json();
+  },
+
   createFood: async (foodData) => {
     const response = await fetch(`${API_BASE_URL}/admin/foods`, {
       method: 'POST',

@@ -6,6 +6,7 @@ import { FoodDatabaseTab } from '../FoodDatabaseTab';
 import { NutritionTipsTab } from '../NutritionTipsTab';
 import { UsersManagementTab } from '../UsersManagementTab';
 import { AdminAccessGate } from '../AdminAccessGate';
+import { AuthSecurityPanel } from '../AuthSecurityPanel';
 import { adminApi, mealLogApi } from '../../services/api';
 
 const mockFoods = [
@@ -166,6 +167,18 @@ describe('Admin Portal Components', () => {
     vi.spyOn(mealLogApi, 'getMealLogsByUsername').mockResolvedValue([
       { id: 10, foodName: 'Cơm Tấm', mealType: 'LUNCH', totalKcal: 620 }
     ]);
+    vi.spyOn(adminApi, 'getActiveSessions').mockResolvedValue([
+      {
+        sessionId: 77,
+        userId: 1,
+        username: 'admin',
+        ipAddress: '127.0.0.1',
+        deviceName: 'Chrome on Windows',
+        platform: 'WEB',
+        createdAt: '2026-12-01T18:00:00',
+        expiresAt: '2026-12-08T18:00:00'
+      }
+    ]);
 
     render(
       <UsersManagementTab
@@ -220,6 +233,71 @@ describe('Admin Portal Components', () => {
 
     expect(screen.getByText('Thêm Món Ăn Mới Vào CSDL')).toBeDefined();
     expect(screen.getByLabelText(/Mật độ thể tích/i)).toBeDefined();
+  });
+
+  it('renders active sessions and revokes a session upon confirmation in AuthSecurityPanel', async () => {
+    vi.spyOn(adminApi, 'getActiveSessions').mockResolvedValue([
+      {
+        sessionId: 42,
+        userId: 2,
+        username: 'baophan',
+        ipAddress: '192.168.1.10',
+        deviceName: 'Pixel 8 Android',
+        platform: 'ANDROID',
+        createdAt: '2026-12-01T18:10:00',
+        expiresAt: '2026-12-08T18:10:00'
+      }
+    ]);
+    const revokeSpy = vi.spyOn(adminApi, 'revokeSession').mockResolvedValue({ success: true, sessionId: 42 });
+
+    render(<AuthSecurityPanel mode="SESSIONS" />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Pixel 8 Android').length).toBeGreaterThan(0);
+    });
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Thu hồi phiên/i })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Xác nhận/i })[0]);
+
+    await waitFor(() => {
+      expect(revokeSpy).toHaveBeenCalledWith(42);
+      expect(screen.getByText(/Đã thu hồi phiên #42 thành công/i)).toBeDefined();
+    });
+  });
+
+  it('renders paginated login history and filters by event type in AuthSecurityPanel', async () => {
+    const historySpy = vi.spyOn(adminApi, 'getLoginHistory').mockResolvedValue({
+      content: [
+        {
+          id: 101,
+          userId: 2,
+          username: 'baophan',
+          eventType: 'LOGIN_FAILED',
+          ipAddress: '10.0.0.5',
+          deviceName: 'Safari on iOS',
+          platform: 'IOS',
+          failureReason: 'Invalid password credentials',
+          loggedAt: '2026-12-01T18:45:00'
+        }
+      ],
+      number: 0,
+      size: 20,
+      totalElements: 1,
+      totalPages: 1
+    });
+
+    render(<AuthSecurityPanel mode="LOGIN_HISTORY" />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Đăng nhập thất bại').length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/Invalid password credentials/i).length).toBeGreaterThan(0);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Thất bại' }));
+
+    await waitFor(() => {
+      expect(historySpy).toHaveBeenCalledWith(expect.objectContaining({ eventType: 'LOGIN_FAILED' }));
+    });
   });
 
   it('renders NutritionTipsTab and toggles add tip form', () => {

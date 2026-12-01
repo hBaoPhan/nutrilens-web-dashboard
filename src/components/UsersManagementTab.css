@@ -764,3 +764,79 @@
   color: #9f1239;
   border: 1px solid #fecdd3;
 }
+
+/* Sub-tabs Navigation */
+.nl-users-subtabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 0.35rem;
+  align-self: flex-start;
+}
+
+.nl-users-subtab {
+  min-height: 38px;
+  padding: 0.45rem 0.95rem;
+  border-radius: 0.5rem;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nl-users-subtab:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.nl-users-subtab-active {
+  background-color: #059669;
+  color: #ffffff;
+}
+
+.nl-users-subtab-active:hover {
+  background-color: #047857;
+  color: #ffffff;
+}
+
+.nl-drawer-link-btn {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.45rem;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #059669;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nl-drawer-link-btn:hover {
+  background-color: #ecfdf5;
+  border-color: #059669;
+}
+
+.nl-drawer-session-revoke {
+  min-height: 32px;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.375rem;
+  border: 1px solid #fecdd3;
+  background-color: #fff1f2;
+  color: #be123c;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nl-drawer-session-revoke:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

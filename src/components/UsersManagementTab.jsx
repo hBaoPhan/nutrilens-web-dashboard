@@ -1,6 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { adminApi, mealLogApi } from '../services/api';
+import { AuthSecurityPanel } from './AuthSecurityPanel';
 import './UsersManagementTab.css';
+
+const SUB_TABS = {
+  ACCOUNTS: 'ACCOUNTS',
+  SESSIONS: 'SESSIONS',
+  LOGIN_HISTORY: 'LOGIN_HISTORY'
+};
 
 const ROLE_LABELS = {
   ROLE_ADMIN: 'Quản trị viên',
@@ -62,6 +69,8 @@ const formatDateTime = (iso) => {
 };
 
 export const UsersManagementTab = ({ currentUser, onOpenLogin, onStatsInvalidated }) => {
+  const [activeSubTab, setActiveSubTab] = useState(SUB_TABS.ACCOUNTS);
+  const [securityFilterUsername, setSecurityFilterUsername] = useState('');
   const [users, setUsers] = useState([]);
   const [pageInfo, setPageInfo] = useState({ page: 0, size: 15, totalElements: 0, totalPages: 0 });
   const [searchInput, setSearchInput] = useState('');
@@ -77,6 +86,9 @@ export const UsersManagementTab = ({ currentUser, onOpenLogin, onStatsInvalidate
   const [pendingRole, setPendingRole] = useState('ROLE_USER');
   const [userMealLogs, setUserMealLogs] = useState([]);
   const [loadingMeals, setLoadingMeals] = useState(false);
+  const [userSessions, setUserSessions] = useState([]);
+  const [loadingSessions, setLoadingSessions] = useState(false);
+  const [revokingDrawerSessionId, setRevokingDrawerSessionId] = useState(null);
   const [isMutating, setIsMutating] = useState(false);
   const [actionFeedback, setActionFeedback] = useState(null);
 
@@ -133,15 +145,40 @@ export const UsersManagementTab = ({ currentUser, onOpenLogin, onStatsInvalidate
     setPendingRole(user.role || 'ROLE_USER');
     setActionFeedback(null);
     setUserMealLogs([]);
+    setUserSessions([]);
     setLoadingMeals(true);
+    setLoadingSessions(true);
+
+    const [logsRes, sessionsRes] = await Promise.allSettled([
+      mealLogApi.getMealLogsByUsername(user.username, 5),
+      adminApi.getActiveSessions(user.username)
+    ]);
+
+    setUserMealLogs(logsRes.status === 'fulfilled' && Array.isArray(logsRes.value) ? logsRes.value : []);
+    setUserSessions(sessionsRes.status === 'fulfilled' && Array.isArray(sessionsRes.value) ? sessionsRes.value : []);
+    setLoadingMeals(false);
+    setLoadingSessions(false);
+  };
+
+  const handleRevokeUserSession = async (sessionId) => {
+    setRevokingDrawerSessionId(sessionId);
+    setActionFeedback(null);
     try {
-      const logs = await mealLogApi.getMealLogsByUsername(user.username, 5);
-      setUserMealLogs(Array.isArray(logs) ? logs : []);
-    } catch {
-      setUserMealLogs([]);
+      await adminApi.revokeSession(sessionId);
+      setUserSessions((prev) => prev.filter((s) => s.sessionId !== sessionId));
+      setActionFeedback({ type: 'success', text: `Đã thu hồi phiên đăng nhập #${sessionId}.` });
+    } catch (err) {
+      setActionFeedback({ type: 'error', text: err.message || 'Không thể thu hồi phiên đăng nhập.' });
     } finally {
-      setLoadingMeals(false);
+      setRevokingDrawerSessionId(null);
     }
+  };
+
+  const handleInspectUserLoginHistory = (username) => {
+    setSecurityFilterUsername(username || '');
+    setSelectedUser(null);
+    setActionFeedback(null);
+    setActiveSubTab(SUB_TABS.LOGIN_HISTORY);
   };
 
   const handleCloseDetail = () => {
@@ -229,30 +266,79 @@ export const UsersManagementTab = ({ currentUser, onOpenLogin, onStatsInvalidate
     <div className="nl-users-container">
       <div className="nl-users-header-row">
         <div>
-          <h1 className="nl-users-heading">Quản Lý Người Dùng</h1>
+          <h1 className="nl-users-heading">Quản Lý Người Dùng &amp; Bảo Mật Phiên</h1>
           <p className="nl-users-subheading">
-            Tra cứu hồ sơ thể trạng, bệnh lý nền, dị ứng và kiểm soát phân quyền truy cập
+            Tra cứu hồ sơ sức khỏe, phân quyền truy cập, giám sát phiên hoạt động và nhật ký đăng nhập
           </p>
         </div>
-        <div className="nl-users-header-meta">
-          <span className="nl-users-count-pill" data-testid="users-total-count">
-            {pageInfo.totalElements} tài khoản
-          </span>
-          <button
-            type="button"
-            onClick={() => fetchUsers(pageInfo.page)}
-            className="nl-users-refresh-btn"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-              <polyline points="21 3 21 9 15 9" />
-            </svg>
-            <span>Làm mới</span>
-          </button>
-        </div>
+        {activeSubTab === SUB_TABS.ACCOUNTS && (
+          <div className="nl-users-header-meta">
+            <span className="nl-users-count-pill" data-testid="users-total-count">
+              {pageInfo.totalElements} tài khoản
+            </span>
+            <button
+              type="button"
+              onClick={() => fetchUsers(pageInfo.page)}
+              className="nl-users-refresh-btn"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+              <span>Làm mới</span>
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Filter Toolbar */}
+      {/* Sub-tabs: Accounts / Active Sessions / Login History */}
+      <div className="nl-users-subtabs" role="tablist" aria-label="Chế độ xem quản lý người dùng">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeSubTab === SUB_TABS.ACCOUNTS}
+          onClick={() => setActiveSubTab(SUB_TABS.ACCOUNTS)}
+          className={`nl-users-subtab ${activeSubTab === SUB_TABS.ACCOUNTS ? 'nl-users-subtab-active' : ''}`}
+        >
+          Danh sách tài khoản
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeSubTab === SUB_TABS.SESSIONS}
+          onClick={() => {
+            setSecurityFilterUsername('');
+            setActiveSubTab(SUB_TABS.SESSIONS);
+          }}
+          className={`nl-users-subtab ${activeSubTab === SUB_TABS.SESSIONS ? 'nl-users-subtab-active' : ''}`}
+        >
+          Phiên đang hoạt động
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeSubTab === SUB_TABS.LOGIN_HISTORY}
+          onClick={() => {
+            setSecurityFilterUsername('');
+            setActiveSubTab(SUB_TABS.LOGIN_HISTORY);
+          }}
+          className={`nl-users-subtab ${activeSubTab === SUB_TABS.LOGIN_HISTORY ? 'nl-users-subtab-active' : ''}`}
+        >
+          Nhật ký đăng nhập
+        </button>
+      </div>
+
+      {activeSubTab === SUB_TABS.SESSIONS && (
+        <AuthSecurityPanel mode="SESSIONS" initialUsername={securityFilterUsername} />
+      )}
+
+      {activeSubTab === SUB_TABS.LOGIN_HISTORY && (
+        <AuthSecurityPanel mode="LOGIN_HISTORY" initialUsername={securityFilterUsername} />
+      )}
+
+      {activeSubTab === SUB_TABS.ACCOUNTS && (
+        <>
+          {/* Filter Toolbar */}
       <div className="nl-users-toolbar">
         <div className="nl-users-toolbar-top">
           <div className="nl-users-search-wrap">
@@ -516,6 +602,8 @@ export const UsersManagementTab = ({ currentUser, onOpenLogin, onStatsInvalidate
           )}
         </>
       )}
+        </>
+      )}
 
       {/* User Detail Slide-over Drawer */}
       {selectedUser && (
@@ -656,6 +744,46 @@ export const UsersManagementTab = ({ currentUser, onOpenLogin, onStatsInvalidate
                   </p>
                 )}
               </div>
+            </section>
+
+            {/* Active Sessions for this User */}
+            <section className="nl-drawer-section">
+              <h2 className="nl-drawer-section-title">Phiên đang hoạt động ({userSessions.length})</h2>
+              {loadingSessions ? (
+                <p className="nl-clinical-none">Đang kiểm tra thiết bị đang đăng nhập...</p>
+              ) : userSessions.length === 0 ? (
+                <p className="nl-clinical-none">Không có phiên đăng nhập nào đang hoạt động.</p>
+              ) : (
+                <div className="nl-recent-meals-list">
+                  {userSessions.map((sess) => (
+                    <div key={sess.sessionId} className="nl-recent-meal-item">
+                      <div>
+                        <div className="nl-recent-meal-name">
+                          {sess.deviceName || 'Thiết bị không rõ'} · {sess.platform || 'UNKNOWN'}
+                        </div>
+                        <div className="nl-recent-meal-meta">
+                          IP: {sess.ipAddress || '—'} · Hết hạn: {formatDateTime(sess.expiresAt)}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={revokingDrawerSessionId === sess.sessionId}
+                        onClick={() => handleRevokeUserSession(sess.sessionId)}
+                        className="nl-drawer-session-revoke"
+                      >
+                        {revokingDrawerSessionId === sess.sessionId ? 'Đang thu hồi...' : 'Thu hồi'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => handleInspectUserLoginHistory(selectedUser.username)}
+                className="nl-drawer-link-btn"
+              >
+                Xem toàn bộ nhật ký đăng nhập của @{selectedUser.username}
+              </button>
             </section>
 
             {/* Recent Meal Logs */}
