@@ -6,6 +6,8 @@ import { MealLogDashboard } from '../MealLogDashboard';
 const mockMeals = [
   {
     id: 1,
+    username: 'baophan',
+    userFullName: 'Phan Hoài Bảo',
     mealType: 'LUNCH',
     loggedAt: '12:30 PM',
     foodName: 'Cơm Tấm Sườn Bì Chả',
@@ -15,6 +17,8 @@ const mockMeals = [
   },
   {
     id: 2,
+    username: 'lannguyen',
+    userFullName: 'Nguyễn Thị Lan',
     mealType: 'DINNER',
     loggedAt: '07:15 PM',
     foodName: 'Phở Bò Tái Nạm',
@@ -68,5 +72,20 @@ describe('MealLogDashboard Component', () => {
 
     expect(screen.getByText('Phở Bò Tái Nạm')).toBeDefined();
     expect(screen.getByTestId('adjusted-kcal').textContent).toBe('480.0 kcal');
+    expect(screen.getByTestId('detail-scanner-badge').textContent).toContain('Nguyễn Thị Lan');
+  });
+
+  it('displays scanner name on scan cards and filters history by scanner name', () => {
+    render(<MealLogDashboard initialData={mockMeals} userId={1} />);
+
+    expect(screen.getByTestId('scanner-1').textContent).toContain('Phan Hoài Bảo');
+    expect(screen.getByTestId('scanner-1').textContent).toContain('@baophan');
+    expect(screen.getByTestId('detail-scanner-badge').textContent).toContain('Phan Hoài Bảo');
+
+    const filterInput = screen.getByPlaceholderText('Lọc theo người quét hoặc tên món...');
+    fireEvent.change(filterInput, { target: { value: 'lannguyen' } });
+
+    expect(screen.queryByTestId('scanner-1')).toBeNull();
+    expect(screen.getByTestId('scanner-2').textContent).toContain('Nguyễn Thị Lan');
   });
 });

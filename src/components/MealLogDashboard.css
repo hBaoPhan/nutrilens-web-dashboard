@@ -65,6 +65,58 @@
   margin-bottom: 0.75rem;
 }
 
+.nl-meal-filter-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 38px;
+  padding: 0.45rem 0.75rem;
+  margin-bottom: 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-size: 0.8125rem;
+  outline: none;
+}
+
+.nl-meal-filter-input:focus {
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+}
+
+.nl-meal-scanner-row {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  color: #334155;
+  margin-bottom: 0.45rem;
+}
+
+.nl-meal-scanner-name {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.nl-meal-scanner-handle {
+  color: #64748b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.nl-detail-scanner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.4rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  background-color: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0369a1;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 .nl-cards-scroll {
   display: flex;
   flex-direction: column;
