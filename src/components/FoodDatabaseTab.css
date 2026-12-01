@@ -291,6 +291,10 @@
   border-bottom: 1px solid #e2e8f0;
 }
 
+.nl-unit-preserve {
+  text-transform: none;
+}
+
 .nl-table-td {
   padding: 0.875rem 1rem;
   font-size: 0.875rem;

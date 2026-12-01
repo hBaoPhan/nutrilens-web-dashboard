@@ -159,7 +159,7 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
         <div>
           <h1 className="nl-food-heading">Cơ Sở Dữ Liệu Dinh Dưỡng Thực Phẩm</h1>
           <p className="nl-food-subheading">
-            Hệ số khối lượng riêng ($\rho = g/cm^3$) dùng cho thuật toán phục dựng thể tích AR Depth Map
+            Hệ số khối lượng riêng (ρ, đơn vị g/cm³) dùng cho thuật toán phục dựng thể tích AR Depth Map
           </p>
         </div>
 
@@ -266,7 +266,7 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
 
               <div className="nl-food-card-bottom">
                 <div className="nl-food-density-badge">
-                  Mật độ $\rho$: <strong>{food.densityGPerCm3 || food.densityGramsPerCm3 || 0.85} g/cm³</strong>
+                  Mật độ ρ: <strong>{food.densityGPerCm3 || food.densityGramsPerCm3 || 0.85} g/cm³</strong>
                 </div>
                 <span style={{ fontSize: '0.75rem', color: '#64748b' }}>{food.category}</span>
               </div>
@@ -283,8 +283,12 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
               <th className="nl-table-th">Món Ăn</th>
               <th className="nl-table-th">Mã Code</th>
               <th className="nl-table-th">Phân loại</th>
-              <th className="nl-table-th">Mật độ $\rho$ (g/cm³)</th>
-              <th className="nl-table-th">Calo/100g</th>
+              <th className="nl-table-th">
+                Mật độ <span className="nl-unit-preserve">ρ (g/cm³)</span>
+              </th>
+              <th className="nl-table-th">
+                Calo/<span className="nl-unit-preserve">100g</span>
+              </th>
               <th className="nl-table-th">Protein</th>
               <th className="nl-table-th">Carb</th>
               <th className="nl-table-th">Fat</th>
@@ -311,7 +315,6 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
                     </span>
                     <div>
                       <strong>{food.displayName || food.name}</strong>
-                      <span className="nl-food-icon-meta">icon: {food.iconType || 'salad'}</span>
                     </div>
                   </div>
                 </td>
@@ -336,7 +339,7 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
                         onClick={() => handleOpenEditModal(food)}
                         className="nl-action-btn-small"
                       >
-                        Sửa $\rho$
+                        Chỉnh sửa
                       </button>
                     )}
                     {onDeleteFood && (
@@ -376,7 +379,7 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
             <form onSubmit={handleFormSubmit} className="nl-food-modal-form">
               <div className="nl-icon-picker-section">
                 <label className="nl-form-label">
-                  Biểu tượng món ăn (Đồng bộ Unity AR &amp; Web Portal): <strong>{formData.emoji} ({formData.iconType})</strong>
+                  Biểu tượng món ăn (Đồng bộ Unity AR &amp; Web Portal): <strong>{formData.emoji}</strong>
                 </label>
                 <div className="nl-icon-picker-grid">
                   {FOOD_ICON_PRESETS.map((preset) => (
@@ -439,7 +442,7 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
 
                 <div className="nl-form-group">
                   <label htmlFor="density" className="nl-form-label">
-                    Mật độ thể tích $\rho$ (g/cm³) ⭐
+                    Mật độ thể tích ρ (g/cm³)
                   </label>
                   <input
                     id="density"
