@@ -54,18 +54,13 @@ textarea {
   gap: 0.75rem;
 }
 
-.nl-brand-logo {
-  width: 2.25rem;
-  height: 2.25rem;
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  color: #ffffff;
-  border-radius: 0.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 1.125rem;
-  box-shadow: 0 2px 4px rgba(16, 185, 129, 0.25);
+.nl-brand-logo-img {
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 0.625rem;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
 }
 
 .nl-brand-text {

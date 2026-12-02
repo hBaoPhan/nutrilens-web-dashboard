@@ -91,7 +91,13 @@ export const AdminLayout = ({
       <header className="nl-topbar">
         <div className="nl-topbar-inner">
           <div className="nl-brand-section">
-            <div className="nl-brand-logo" aria-hidden="true">NL</div>
+            <img
+              src="/favicon.png"
+              alt="NutriLens"
+              width={38}
+              height={38}
+              className="nl-brand-logo-img"
+            />
             <div className="nl-brand-text">
               <span className="nl-brand-title">NutriLens Admin</span>
               <span className="nl-brand-badge">Operations &amp; Nutrition Control Center</span>

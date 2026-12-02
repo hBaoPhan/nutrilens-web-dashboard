@@ -78,8 +78,8 @@ export const NutritionTipsTab = ({ tips = [], onAddTip, onDeleteTip }) => {
                 className="nl-form-select"
               >
                 <option value="GENERAL">Chung (Mọi đối tượng)</option>
-                <option value="LOSE_WEIGHT">Giảm mỡ / Giảm cân</option>
-                <option value="GAIN_MUSCLE">Tăng cơ / Tập gym</option>
+                <option value="LOSE_WEIGHT">Giảm cân</option>
+                <option value="GAIN_WEIGHT">Tăng cân</option>
                 <option value="MAINTAIN">Duy trì thể trạng</option>
               </select>
             </div>

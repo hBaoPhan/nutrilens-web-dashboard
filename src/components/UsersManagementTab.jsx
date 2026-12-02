@@ -18,7 +18,7 @@ const ROLE_LABELS = {
 const GOAL_LABELS = {
   LOSE_WEIGHT: 'Giảm cân',
   MAINTAIN: 'Duy trì',
-  GAIN_MUSCLE: 'Tăng cơ'
+  GAIN_WEIGHT: 'Tăng cân'
 };
 
 const ACTIVITY_LABELS = {
@@ -385,7 +385,7 @@ export const UsersManagementTab = ({ currentUser, onOpenLogin, onStatsInvalidate
               <option value="ALL">Mọi mục tiêu</option>
               <option value="LOSE_WEIGHT">Giảm cân</option>
               <option value="MAINTAIN">Duy trì</option>
-              <option value="GAIN_MUSCLE">Tăng cơ</option>
+              <option value="GAIN_WEIGHT">Tăng cân</option>
             </select>
           </div>
         </div>

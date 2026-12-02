@@ -5,14 +5,13 @@ import { NAV_TABS } from './AdminLayout';
 const MEAL_TYPE_LABELS = {
   BREAKFAST: 'Bữa sáng',
   LUNCH: 'Bữa trưa',
-  DINNER: 'Bữa tối',
-  SNACK: 'Ăn nhẹ'
+  DINNER: 'Bữa tối'
 };
 
 const GOAL_LABELS = {
   LOSE_WEIGHT: 'Giảm cân',
   MAINTAIN: 'Duy trì',
-  GAIN_MUSCLE: 'Tăng cơ'
+  GAIN_WEIGHT: 'Tăng cân'
 };
 
 const shortDateLabel = (isoDate) => {
@@ -165,10 +164,12 @@ export const OverviewTab = ({
   const topFoods = systemStats?.topScannedFoods || [];
   const topFoodMax = topFoods.length > 0 ? Math.max(1, ...topFoods.map((f) => Number(f.scanCount) || 0)) : 1;
 
-  const mealDistEntries = Object.entries(systemStats?.mealTypeDistribution || {});
+  const mealDistEntries = Object.entries(systemStats?.mealTypeDistribution || {})
+    .filter(([key, val]) => key !== 'SNACK' || Number(val) > 0);
   const mealDistTotal = Math.max(1, mealDistEntries.reduce((acc, [, v]) => acc + (Number(v) || 0), 0));
 
-  const goalDistEntries = Object.entries(systemStats?.fitnessGoalDistribution || {});
+  const goalDistEntries = Object.entries(systemStats?.fitnessGoalDistribution || {})
+    .filter(([key, val]) => key !== 'GAIN_MUSCLE' || Number(val) > 0);
   const goalDistTotal = Math.max(1, goalDistEntries.reduce((acc, [, v]) => acc + (Number(v) || 0), 0));
 
   const macro = systemStats?.macroAverageBreakdown || { proteinG: 0, carbG: 0, fatG: 0 };

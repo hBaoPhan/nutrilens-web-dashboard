@@ -69,8 +69,8 @@ const mockSystemStats = {
   topScannedFoods: [
     { foodCode: 'VIET_PHO_BO', foodName: 'Phở Bò Tái Nạm', scanCount: 25, avgKcal: 485, avgWeightG: 520 }
   ],
-  mealTypeDistribution: { BREAKFAST: 30, LUNCH: 50, DINNER: 35, SNACK: 5 },
-  fitnessGoalDistribution: { LOSE_WEIGHT: 12, MAINTAIN: 8, GAIN_MUSCLE: 4 },
+  mealTypeDistribution: { BREAKFAST: 30, LUNCH: 50, DINNER: 35 },
+  fitnessGoalDistribution: { LOSE_WEIGHT: 12, MAINTAIN: 8, GAIN_WEIGHT: 4 },
   macroAverageBreakdown: { proteinG: 30, carbG: 55, fatG: 15 },
   topHealthConditions: [{ label: 'Tiểu đường', count: 4 }],
   topAllergies: [{ label: 'Hải sản', count: 3 }],

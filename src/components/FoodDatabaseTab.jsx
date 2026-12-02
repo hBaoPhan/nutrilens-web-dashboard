@@ -436,7 +436,6 @@ export const FoodDatabaseTab = ({ foods = [], onAddFood, onUpdateFood, onDeleteF
                     <option value="Lunch">Bữa trưa (Lunch)</option>
                     <option value="Dinner">Bữa tối (Dinner)</option>
                     <option value="Salad">Salad / Khai vị</option>
-                    <option value="Snack">Ăn nhẹ / Snack</option>
                   </select>
                 </div>
 
